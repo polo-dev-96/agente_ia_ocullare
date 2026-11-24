@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ocullare
+      POSTGRES_USER: ocullare
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD no arquivo .env}
+    volumes:
+      - ocullare_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ocullare -d ocullare"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  migrate:
+    build: .
+    command: ["node", "dist/migrate.js"]
+    environment:
+      DATABASE_URL: postgresql://ocullare:${POSTGRES_PASSWORD}@postgres:5432/ocullare
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: postgresql://ocullare:${POSTGRES_PASSWORD}@postgres:5432/ocullare
+      WEBHOOK_FIXO_TOKEN: ${WEBHOOK_FIXO_TOKEN:-}
+      WEBHOOK_MOVEL_TOKEN: ${WEBHOOK_MOVEL_TOKEN:-}
+      WTS_API_TOKEN: ${WTS_API_TOKEN:-}
+      ENABLED_CHANNELS: ${ENABLED_CHANNELS:-fixo,movel}
+      CAPTURE_WEBHOOKS: ${CAPTURE_WEBHOOKS:-false}
+      FIXO_BOT_KEY: ${FIXO_BOT_KEY:-}
+      FIXO_WHATSAPP_NUMBER: ${FIXO_WHATSAPP_NUMBER:-}
+      MOVEL_BOT_KEY: ${MOVEL_BOT_KEY:-}
+      MOVEL_WHATSAPP_NUMBER: ${MOVEL_WHATSAPP_NUMBER:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  shadow-worker:
+    profiles: ["shadow"]
+    build: .
+    command: ["node", "dist/shadow-worker.js"]
+    environment:
+      DATABASE_URL: postgresql://ocullare:${POSTGRES_PASSWORD}@postgres:5432/ocullare
+      SHADOW_WORKER_ENABLED: "true"
+      SHADOW_POLL_MS: ${SHADOW_POLL_MS:-1000}
+      SHADOW_BUFFER_WINDOW_MS: ${SHADOW_BUFFER_WINDOW_MS:-20000}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+volumes:
+  ocullare_pg:

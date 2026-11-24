@@ -1,0 +1,11 @@
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:55447:5432"
+  api:
+    environment:
+      NODE_ENV: test
+      WEBHOOK_TEST_ALLOW_UNAUTHENTICATED: "false"
+      WEBHOOK_TEST_PATH_SECRET: ${WEBHOOK_TEST_PATH_SECRET:?Configure o segredo temporário de teste}
+    ports: !override
+      - "127.0.0.1:3015:3000"
