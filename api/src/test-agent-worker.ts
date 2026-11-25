@@ -1,5 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { TestAgentStore } from './test-agent-store.js';
+import { OpenAISupervisor } from './supervisor.js';
 import { OpenAIResponsesModel } from './openai-model.js';
 import { OcullareClient } from './ocullare-client.js';
 import { loadSystemPrompt } from './prompts.js';
@@ -40,7 +41,7 @@ const journal = consultationEffectsEnabled ? new PostgresEffectJournal(databaseU
 const effects = journal ? new OcullareClinicEffects(process.env.OCULLARE_API_BASE_URL || 'https://ocullare.ippolo.com.br/api/v1/', { name: header, value: credential }, fetch, journal) : undefined;
 const wtsEffects = journal ? new WtsConsultationClient(wtsToken!, fetch, journal) : undefined;
 const store = new TestAgentStore(databaseUrl, { prompts, model: () => new OpenAIResponsesModel(key, process.env.OPENAI_MODEL || 'gpt-4.1-mini', fetch), clinic,
-  effects, wtsEffects, knowledge, bufferWindowMs, ...(sendEnabled ? { delivery: { senders: { fixo: fixoNumber!, movel: movelNumber ?? '' }, resumeChatbot: true } } : {}) });
+  effects, wtsEffects, knowledge, supervisor: process.env.SUPERVISOR_ENABLED === 'true' ? new OpenAISupervisor(key) : undefined, bufferWindowMs, ...(sendEnabled ? { delivery: { senders: { fixo: fixoNumber!, movel: movelNumber ?? '' }, resumeChatbot: true } } : {}) });
 const outbox = sendEnabled ? new PostgresOutbox(databaseUrl) : null;
 const sender = sendEnabled ? new WtsSender(wtsToken!, fetch) : null;
 const continuations = sendEnabled ? new PostgresChatbotContinuations(databaseUrl) : null;

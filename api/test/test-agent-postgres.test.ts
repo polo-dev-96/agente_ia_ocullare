@@ -11,6 +11,33 @@ import { PostgresOutbox, WtsSender, deliverOnce } from '../src/outgoing.js';
 import { PostgresChatbotContinuations, WtsChatbot } from '../src/wts-chatbot.js';
 
 const url = process.env.PG_TEST_DATABASE_URL;
+test('supervisor mantém troca pendente isolada por canal e sessão', { skip: !url }, async () => {
+  if (!url) return;
+  const parsed = new URL(url); assert.equal(parsed.pathname, '/ocullare_test'); assert.ok(['127.0.0.1', 'localhost'].includes(parsed.hostname));
+  const pool = new pg.Pool({ connectionString: url }); const events = new PostgresEventStore(url);
+  for (const file of ['001_incoming_events.sql', '005_test_agent.sql']) await pool.query(await readFile(`migrations/${file}`, 'utf8'));
+  const sid = `isolamento-${randomUUID()}`;
+  const store = new TestAgentStore(url, { prompts: { consulta: 'Consulta', exames: 'Exames' },
+    model: () => ({ async step() { return { type: 'final' as const, text: 'Resposta simulada' }; } }),
+    clinic: { async specialties() { return { statusCode: 200, body: [] }; }, async doctors() { return { statusCode: 200, body: [] }; } },
+    supervisor: { async classify({ message }) { return { destino: message.includes('exame') ? 'exames' as const : 'consulta' as const, solicitou_troca: message.includes('exame') }; } } });
+  const add = (channel: 'fixo' | 'movel', sessionId: string, id: string, text: string, time: string) => events.accept({ channel, sessionId, messageId: id,
+    payload: { sessionId, contact: { id: 'contato' }, lastMessage: { id, type: 'TEXT', text, createdAt: time } } });
+  try {
+    await add('fixo', sid, 'a', 'quero consulta', '2026-11-23T17:00:00Z'); await store.processNext(sid);
+    await add('fixo', sid, 'b', 'quero exame', '2026-11-23T17:01:00Z'); await store.processNext(sid);
+    await add('movel', sid, 'c', 'quero consulta', '2026-11-23T17:02:00Z'); await store.processNext(sid);
+    await add('fixo', `${sid}-outra`, 'd', 'quero consulta', '2026-11-23T17:03:00Z'); await store.processNext(`${sid}-outra`);
+    const states = await pool.query('SELECT channel, session_id, consultation FROM test_agent_sessions WHERE session_id=$1 OR session_id=$2', [sid, `${sid}-outra`]);
+    assert.equal(states.rows.length, 3);
+    assert.ok(states.rows.find(r => r.channel === 'fixo' && r.session_id === sid).consultation.supervisor_troca_pendente);
+    assert.equal(states.rows.find(r => r.channel === 'movel').consultation.supervisor_troca_pendente, undefined);
+    assert.equal(states.rows.find(r => r.session_id !== sid).consultation.supervisor_troca_pendente, undefined);
+    await add('fixo', sid, 'e', 'sim', '2026-11-23T17:04:00Z'); await store.processNext(sid);
+    const saved = await pool.query('SELECT channel, consultation, exams FROM test_agent_sessions WHERE session_id=$1 ORDER BY channel', [sid]);
+    assert.equal(saved.rows[0].exams.ativo, true); assert.equal(saved.rows[1].consultation.modulo_rota_ocullare, 'consulta');
+  } finally { await store.close(); await events.close(); await pool.end(); }
+});
 test('agrupa mensagens da mesma conversa após a janela e produz apenas um envio', { skip: !url }, async () => {
   if (!url) return;
   const parsed = new URL(url); assert.equal(parsed.pathname, '/ocullare_test'); assert.ok(['127.0.0.1', 'localhost'].includes(parsed.hostname));

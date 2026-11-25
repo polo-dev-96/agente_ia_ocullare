@@ -20,6 +20,8 @@ import type { Channel } from './config.js';
 import type { KnowledgeArea, KnowledgeRetriever } from './pinecone.js';
 import { pineconeDescriptions } from './pinecone-descriptions.js';
 import { interpretarEscolhaHorario } from './escolha-horario.js';
+import { supervisedRoute, type Supervisor } from './supervisor.js';
+import { modalidadeDeclarada, modalidadeValidada, octConfirmado } from './confirmacoes-atendimento.js';
 
 export interface MainContext { channel: Channel; sessionId: string; contactId: string; messageId?: string; contactPhone?: string; name: string; message: string;
   consultation: ConsultationState; exams: ExamState; history: { role: 'user' | 'assistant'; text: string }[]; now: Date }
@@ -82,14 +84,64 @@ function explicitBookingConfirmation(message: string): boolean {
   return /^(sim|confirmo|confirmar|pode agendar|sim pode agendar|confirmo o agendamento|quero confirmar|sim confirmo)$/.test(normalized);
 }
 
+function informedSpecialty(message: string, options: unknown): string | null {
+  if (!Array.isArray(options) || /[?]|\b(n[aã]o|exceto|sem)\b/i.test(message)) return null;
+  const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const words = ` ${normalize(message)} `;
+  const matches = options.filter((option: any) => typeof option?.nome === 'string' && normalize(option.nome) && words.includes(` ${normalize(option.nome)} `));
+  return matches.length === 1 ? matches[0].nome as string : null;
+}
+
 /** Execução de homologação com dependências injetadas; não envia mensagens nem persiste estado. */
-export async function simulateMainFlow(context: MainContext, prompts: Record<AgentModule, string>, model: ModelAdapter, clinic: SpecialtyApi, effects?: ClinicEffects, wtsEffects?: WtsConsultationEffects, knowledge?: KnowledgeRetriever): Promise<MainResult> {
+export async function simulateMainFlow(context: MainContext, prompts: Record<AgentModule, string>, model: ModelAdapter, clinic: SpecialtyApi, effects?: ClinicEffects, wtsEffects?: WtsConsultationEffects, knowledge?: KnowledgeRetriever, supervisor?: Supervisor): Promise<MainResult> {
   if (!context.sessionId.trim() || !context.contactId.trim() || !context.message.trim() || !['fixo', 'movel'].includes(context.channel)) return { status: 'blocked', reason: 'invalid_context' };
-  const route = routeMessage(context.message, context.consultation, context.exams);
+  const supervised = supervisor ? await supervisedRoute(supervisor, context.message, context.consultation, context.exams, context.history) : undefined;
+  const route = supervised?.decision ?? routeMessage(context.message, context.consultation, context.exams);
+  if (supervised) context = { ...context, message: supervised.message };
+  const justSwitched = route.reason === 'supervisor_troca_confirmada';
+  if (justSwitched) { effects = undefined; wtsEffects = undefined; }
   let consultation = route.persistLock ? route.consultation : structuredClone(context.consultation);
-  let exams = route.startExams || (route.reason === 'troca_explicita_para_consulta' && route.persistLock) ? route.exams : structuredClone(context.exams);
+  let exams = supervised || route.startExams || (route.reason === 'troca_explicita_para_consulta' && route.persistLock) ? route.exams : structuredClone(context.exams);
   const done = (response: string): MainResult => ({ status: 'simulated', route: route.route, response, consultation, exams });
-  if (route.route === 'consulta' && consultation.medico_transferencia_humana !== true) {
+  if (supervised?.reply) return done(supervised.reply);
+  if (route.route === 'exames' && Array.isArray(exams.exames)) {
+    const confirmed = Array.isArray(exams.oct_variantes_confirmadas) ? exams.oct_variantes_confirmadas : [];
+    const unsupported = exams.exames.filter((item: any) => /(?:oct|tomografia de coerencia optica)/i.test(String(item?.nome ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+      && /\b(?:monocular|binocular|bilateral)\b/i.test(String(item?.nome ?? '')) && !confirmed.includes(item?.exame_id));
+    if (unsupported.length) {
+      exams.exames = exams.exames.filter(item => !unsupported.includes(item));
+      exams.etapa = 'aguardando_exame'; exams.modalidade = null; exams.convenio = null; exams.resumo_apresentado = false;
+      exams.oct_lateralidade_pendente = true;
+      return done('Para confirmar o exame, seu pedido indica OCT monocular ou para ambos os olhos? Se preferir, informe o nome exato.');
+    }
+  }
+  const questionMode = () => {
+    consultation.modalidade_perguntada_paciente = true;
+    consultation.etapa = consultation.medico_transferencia_humana === true ? 'aguardando_modalidade_transferencia' : 'aguardando_modalidade';
+    consultation.resumo_apresentado = false;
+    return done('O atendimento será particular ou por convênio?');
+  };
+  if (route.route === 'consulta' && route.reason !== 'supervisor_urgencia') {
+    const declared = modalidadeDeclarada(context.message, consultation, context.history);
+    if (declared) consultation.modalidade_declarada_paciente = declared;
+    if (declared && consultation.modalidade_confirmada_paciente !== declared) {
+      delete consultation.modalidade_confirmada_paciente;
+      consultation.resumo_apresentado = false;
+    }
+    const advanced = ['pronto_consultar_agenda', 'aguardando_slot', 'aguardando_status_paciente', 'aguardando_cpf', 'pronto_resumo', 'aguardando_confirmacao', 'pronto_transferir_humano'].includes(String(consultation.etapa));
+    if (advanced && !modalidadeValidada(consultation)) {
+      if (!declared) return questionMode();
+      const defined = await definirModalidade(consultation, declared, clinic);
+      consultation = defined.state;
+      if (defined.response.sucesso !== true) return questionMode();
+      consultation.modalidade_confirmada_paciente = declared;
+      delete consultation.modalidade_perguntada_paciente;
+    }
+  }
+  if (justSwitched && route.route === 'consulta' && consultation.etapa === 'aguardando_slot' && modalidadeValidada(consultation)) {
+    return done('Seguimos com sua consulta. Qual dia e horário você prefere entre os apresentados?');
+  }
+  if (route.route === 'consulta' && consultation.medico_transferencia_humana !== true && !justSwitched && route.reason !== 'supervisor_urgencia') {
     const isCpfOnly = /^(?:meu cpf (?:e\s*)?)?\d{3}\.?\d{3}\.?\d{3}-?\d{2}[.!]?$/i.test(context.message.trim());
     if (isCpfOnly && consultation.etapa === 'aguardando_slot') return done('Antes de consultar seu cadastro, preciso que confirme o dia e o horário desejados entre os apresentados.');
     if (isCpfOnly && consultation.etapa === 'aguardando_status_paciente') return done('Antes de consultar seu cadastro, você já é paciente da Ocullare?');
@@ -149,7 +201,7 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
       }
     }
   }
-  let specialTransferPending = route.route === 'consulta' && consultation.medico_transferencia_humana === true && consultation.etapa === 'pronto_transferir_humano' && consultation.transferencia_humana_concluida !== true;
+  let specialTransferPending = !justSwitched && route.reason !== 'supervisor_urgencia' && route.route === 'consulta' && consultation.medico_transferencia_humana === true && consultation.etapa === 'pronto_transferir_humano' && consultation.transferencia_humana_concluida !== true;
   const bookingConfirmationPending = route.route === 'consulta' && consultation.etapa === 'aguardando_confirmacao' && consultation.resumo_apresentado === true && explicitBookingConfirmation(context.message);
   let bookingEvaluated = false;
   const system = renderSystemPrompt(prompts[route.route], route.route, { name: context.name, state: route.route === 'consulta' ? consultation : exams, now: context.now });
@@ -179,6 +231,7 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
       return { status: 'blocked', reason: 'invalid_tool_input' };
     }
     const value = keys.length ? values[keys[0]!] as string : '';
+    if (route.route === 'consulta' && route.reason !== 'supervisor_urgencia' && [agendaTool.name, summaryTool.name, bookTool.name, 'atribuirAtendimento'].includes(turn.name) && !modalidadeValidada(consultation)) return questionMode();
     if (Object.hasOwn(knowledgeAreas, turn.name) && knowledge) {
       try {
         const documents = await knowledge.search(knowledgeAreas[turn.name]!, value);
@@ -216,20 +269,49 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
     }
     if (turn.name === verifyInsuranceTool.name || turn.name === doctorSpecialtiesTool.name) {
       const response = turn.name === verifyInsuranceTool.name ? await verificarConvenio(value, clinic) : await consultarEspecialidadesMedico(value, clinic);
+      if (turn.name === doctorSpecialtiesTool.name && response.sucesso === true && !consultation.modalidade_declarada_paciente) {
+        const specialty = informedSpecialty(context.message, response.especialidades);
+        const doctor = response.medico as { medico_id?: unknown; nome?: unknown } | undefined;
+        if (specialty && typeof doctor?.nome === 'string' && Number(doctor.medico_id) > 0) {
+          const selected = await consultarEspecialidades(consultation, specialty, clinic);
+          const doctors = Array.isArray(selected.response.medicos) ? selected.response.medicos as { medico_id?: unknown }[] : [];
+          if (selected.response.sucesso === true && doctors.some(item => Number(item.medico_id) === Number(doctor.medico_id))) {
+            const selectedDoctor = await consultarMedicos(selected.state, doctor.nome, clinic);
+            if (selectedDoctor.response.sucesso === true && ['medico_selecionado', 'medico_selecionado_transferencia'].includes(String(selectedDoctor.response.status))) {
+              consultation = selectedDoctor.state;
+              consultation.modalidade = null; consultation.convenio = null;
+              return questionMode();
+            }
+          }
+        }
+      }
       transcript.push({ role: 'tool', name: turn.name, callId: turn.callId, text: JSON.stringify(response) });
       continue;
     }
     if (route.route === 'exames') {
+      if (turn.name === examSelectTool.name && !octConfirmado(value, exams, context.message, context.history)) {
+        exams.oct_lateralidade_pendente = true;
+        return done('Seu pedido indica OCT monocular ou para ambos os olhos? Se preferir, informe o nome exato do exame.');
+      }
       const result = turn.name === examSearchTool.name ? await consultarExames(exams, value, values.pagina as number, clinic)
         : turn.name === examModeTool.name ? await definirModalidadeExame(exams, value, clinic)
         : turn.name === examInsuranceTool.name ? selecionarConvenioExame(exams, value)
         : turn.name === examSummaryTool.name ? prepararResumoExame(exams) : selecionarExames(exams, value);
       exams = result.state;
+      if (turn.name === examSelectTool.name && result.response.sucesso === true && Array.isArray(exams.exames)) {
+        exams.oct_variantes_confirmadas = exams.exames.map((item: any) => item?.exame_id).filter((id: unknown) => typeof id === 'number');
+        delete exams.oct_lateralidade_pendente;
+      }
       transcript.push({ role: 'tool', name: turn.name, callId: turn.callId, text: JSON.stringify(result.response) });
       continue;
     }
     if (turn.name === summaryTool.name && consultation.medico_transferencia_humana === true && consultation.transferencia_humana_concluida === true) {
       return done('Seu atendimento já foi encaminhado à equipe, que verificará as datas disponíveis.');
+    }
+    if (turn.name === modeTool.name) {
+      const requested = ['1', 'particular'].includes(value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()) ? 'particular'
+        : ['2', 'convenio'].includes(value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()) ? 'convenio' : null;
+      if (!requested || consultation.modalidade_declarada_paciente !== requested) return questionMode();
     }
     const result = turn.name === toolDescription.name ? await consultarEspecialidades(consultation, value, clinic)
       : turn.name === doctorsTool.name ? await consultarMedicos(consultation, value, clinic)
@@ -259,6 +341,14 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
       }
     }
     consultation = result.state;
+    if (turn.name === modeTool.name && result.response.sucesso === true) {
+      consultation.modalidade_confirmada_paciente = consultation.modalidade;
+      delete consultation.modalidade_perguntada_paciente;
+    }
+    if (turn.name === doctorsTool.name && ['medico_selecionado', 'medico_selecionado_transferencia'].includes(String(result.response.status)) && !modalidadeValidada(consultation) && !consultation.modalidade_declarada_paciente) {
+      consultation.modalidade = null; consultation.convenio = null;
+      return questionMode();
+    }
     transcript.push({ role: 'tool', name: turn.name, callId: turn.callId, text: JSON.stringify(result.response) });
   }
   return { status: 'blocked', reason: 'tool_iteration_limit' };

@@ -144,6 +144,9 @@ Quando uma tool devolver itens com `opcao`, `id` ou lista numerada:
 APROVEITE DADOS ESPONTÂNEOS:
 Se o paciente informar vários dados na mesma mensagem, aproveite-os em sequência, validando cada um pelas tools antes de avançar.
 Exemplo conceitual: se ele informar especialidade + médico + convênio, valide especialidade, depois médico, depois modalidade e convênio. NUNCA execute dependências em paralelo.
+Considere também informações dadas em mensagens consecutivas antes da sua resposta. Se a especialidade já foi informada de forma inequívoca, valide-a pelas ferramentas oficiais e não peça que seja repetida.
+
+NA RETOMADA DO ATENDIMENTO: responda objetivamente à solicitação atual e retome a etapa pendente. Não acrescente explicações sobre o que a consulta inclui, preços ou condições comerciais sem uma pergunta ou necessidade relacionada do paciente. Quando ele perguntar, aplique as regras informativas e consulte as fontes indicadas neste prompt.
 
 LISTAS SÃO FALLBACK:
 - não exiba lista completa automaticamente só porque ela existe;

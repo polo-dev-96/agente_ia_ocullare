@@ -11,7 +11,7 @@ export class OpenAIResponsesModel implements ModelAdapter {
     if (!apiKey || apiKey !== apiKey.trim() || /[\r\n]/.test(apiKey) || !model || !Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000 ||
         !Number.isInteger(maxBytes) || maxBytes < 1 || maxBytes > 10000000) throw new Error('invalid_model_config');
   }
-  async step(input: { system: string; transcript: TranscriptItem[]; tools: { name: string; description: string; parameters: Record<string, unknown> }[] }): Promise<AgentTurn> {
+  async step(input: { system: string; transcript: TranscriptItem[]; tools: { name: string; description: string; parameters: Record<string, unknown> }[]; forceTool?: string }): Promise<AgentTurn> {
     if (this.busy) throw new Error('model_concurrent_use');
     this.busy = true;
     try {
@@ -29,7 +29,7 @@ export class OpenAIResponsesModel implements ModelAdapter {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(this.timeoutMs),
         headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
         body: JSON.stringify({ model: this.model, ...(this.model === 'gpt-6-luna' ? { reasoning: { effort: 'none' } } : {}), instructions: input.system, input: this.items, store: false, parallel_tool_calls: false,
-          tools: input.tools.map(tool => ({ type: 'function', name: tool.name, description: tool.description, parameters: tool.parameters, strict: true })) })
+          ...(input.forceTool ? { tool_choice: { type: 'function', name: input.forceTool } } : {}), tools: input.tools.map(tool => ({ type: 'function', name: tool.name, description: tool.description, parameters: tool.parameters, strict: true })) })
       });
       if (!response.ok || !response.body) throw new Error('model_request_failed');
       const reader = response.body.getReader(); const chunks: Uint8Array[] = []; let size = 0;

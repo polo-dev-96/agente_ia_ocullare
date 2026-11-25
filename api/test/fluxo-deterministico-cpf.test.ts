@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { interpretarEscolhaHorario } from '../src/escolha-horario.js';
 import { simulateMainFlow, type MainContext, type ModelAdapter } from '../src/main-agent.js';
 
-const base = { etapa: 'aguardando_slot', modulo_rota_ocullare: 'consulta', modalidade: 'particular', especialidade: { id: 1, nome: 'Geral' }, medico: { id: 2, nome: 'Médico fictício' }, slots: [
+const base = { etapa: 'aguardando_slot', modulo_rota_ocullare: 'consulta', modalidade: 'particular', modalidade_confirmada_paciente: 'particular', especialidade: { id: 1, nome: 'Geral' }, medico: { id: 2, nome: 'Médico fictício' }, slots: [
   { opcao: 3, slot_id: 12, data: '2026-11-30', hora: '07:45', medico: { id: 2, nome: 'Médico fictício' }, especialidades_permitidas: [{ id: 1, nome: 'Geral' }] },
   { opcao: 4, slot_id: 13, data: '2026-12-01', hora: '07:45', medico: { id: 2 }, especialidades_permitidas: [{ id: 1 }] }
 ] };

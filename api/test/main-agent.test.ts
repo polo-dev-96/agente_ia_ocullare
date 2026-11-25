@@ -48,7 +48,7 @@ test('erro do modelo e argumentos indevidos não geram saída', async () => {
   assert.deepEqual(await simulateMainFlow(context, prompts, { async step() { return { type: 'tool', name: 'consultar_especialidades', arguments: { selecao: 'LISTAR', sessionId: 'outra' }, callId: 'call-ficticia' }; } }, api), { status: 'blocked', reason: 'invalid_tool_input' });
 });
 test('agendamento só executa o efeito depois de confirmação explícita e estado válido', async () => {
-  const state = { etapa: 'aguardando_confirmacao', resumo_apresentado: true, especialidade: { id: 1 }, medico: { id: 2 }, modalidade: 'particular',
+  const state = { etapa: 'aguardando_confirmacao', resumo_apresentado: true, especialidade: { id: 1 }, medico: { id: 2 }, modalidade: 'particular', modalidade_confirmada_paciente: 'particular',
     paciente: { id: 3, telefone: '92999999999' }, slot: { id: 4, medico: { id: 2 }, especialidade_agendamento: { id: 1 }, especialidades_permitidas: [{ id: 1 }] } };
   let calls = 0;
   const effects = { async registerPatient() { throw new Error('não esperado'); }, async bookConsultation() { calls++; return { statusCode: 201, body: { consulta: { id: 5 } } }; } };
@@ -64,7 +64,7 @@ test('agendamento só executa o efeito depois de confirmação explícita e esta
 });
 test('agenda especial cria card antes de autorizar transferência humana', async () => {
   const state = { etapa: 'pronto_resumo_transferencia_humana', medico_transferencia_humana: true, especialidade: { id: 1, nome: 'Retina' },
-    medico: { id: 2, nome: 'Médica Fictícia' }, modalidade: 'particular', paciente: { id: 3, nome: 'Pessoa Fictícia', cpf: '52998224725', telefone: '92999999999' } };
+    medico: { id: 2, nome: 'Médica Fictícia' }, modalidade: 'particular', modalidade_confirmada_paciente: 'particular', paciente: { id: 3, nome: 'Pessoa Fictícia', cpf: '52998224725', telefone: '92999999999' } };
   const order: string[] = []; let step = 0;
   const model: ModelAdapter = { async step() {
     if (step++ === 0) return { type: 'tool', name: 'preparar_resumo', arguments: {}, callId: 'c1' };
@@ -82,7 +82,7 @@ test('falha da transferência não gera resposta de sucesso', async () => {
   assert.deepEqual(result, { status: 'blocked', reason: 'human_transfer_not_confirmed' });
 });
 test('consulta percorre cadastro, resumo com card e agendamento confirmado usando efeitos simulados', async () => {
-  const state = { etapa: 'aguardando_dados_cadastro', paciente_status: 'nao', cpf: '52998224725', modalidade: 'particular',
+  const state = { etapa: 'aguardando_dados_cadastro', paciente_status: 'nao', cpf: '52998224725', modalidade: 'particular', modalidade_confirmada_paciente: 'particular',
     especialidade: { id: 1, nome: 'Retina' }, medico: { id: 2, nome: 'Médica Fictícia' },
     slot: { id: 4, data: '2026-12-01', hora: '10:00', medico: { id: 2, nome: 'Médica Fictícia' }, especialidade_agendamento: { id: 1, nome: 'Retina' }, especialidades_permitidas: [{ id: 1 }] } };
   const calls: string[] = [];
@@ -100,12 +100,12 @@ test('consulta percorre cadastro, resumo com card e agendamento confirmado usand
 });
 test('não confirma agendamento quando o modelo responde sem executar a ferramenta', async () => {
   const model: ModelAdapter = { async step() { return { type: 'final', text: 'Consulta agendada.' }; } };
-  const result = await simulateMainFlow({ ...context, message: 'Sim', consultation: { etapa: 'aguardando_confirmacao', resumo_apresentado: true } }, prompts, model, api);
+  const result = await simulateMainFlow({ ...context, message: 'Sim', consultation: { etapa: 'aguardando_confirmacao', resumo_apresentado: true, modalidade: 'particular', modalidade_confirmada_paciente: 'particular' } }, prompts, model, api);
   assert.deepEqual(result, { status: 'blocked', reason: 'booking_not_evaluated' });
 });
 test('resumo especial executa transferência mesmo quando o modelo não chama a ferramenta seguinte', async () => {
   const state = { etapa: 'pronto_resumo_transferencia_humana', medico_transferencia_humana: true, especialidade: { id: 1, nome: 'Retina' },
-    medico: { id: 2, nome: 'Médica Fictícia' }, modalidade: 'particular', paciente: { id: 3, nome: 'Pessoa Fictícia', cpf: '52998224725', telefone: '92999999999' } };
+    medico: { id: 2, nome: 'Médica Fictícia' }, modalidade: 'particular', modalidade_confirmada_paciente: 'particular', paciente: { id: 3, nome: 'Pessoa Fictícia', cpf: '52998224725', telefone: '92999999999' } };
   let step = 0;
   const model: ModelAdapter = { async step() { return step++ === 0 ? { type: 'tool', name: 'preparar_resumo', arguments: {}, callId: 'c1' } : { type: 'final', text: 'Transferido.' }; } };
   let transfers = 0; let cards = 0;
@@ -121,7 +121,7 @@ test('resumo especial executa transferência mesmo quando o modelo não chama a 
 });
 test('falha da transferência especial após card não envia confirmação falsa', async () => {
   const state = { etapa: 'pronto_resumo_transferencia_humana', medico_transferencia_humana: true, especialidade: { id: 1, nome: 'Retina' },
-    medico: { id: 2, nome: 'Médica Fictícia' }, modalidade: 'particular', paciente: { id: 3, nome: 'Pessoa Fictícia', cpf: '52998224725', telefone: '92999999999' } };
+    medico: { id: 2, nome: 'Médica Fictícia' }, modalidade: 'particular', modalidade_confirmada_paciente: 'particular', paciente: { id: 3, nome: 'Pessoa Fictícia', cpf: '52998224725', telefone: '92999999999' } };
   const model: ModelAdapter = { async step() { return { type: 'tool', name: 'preparar_resumo', arguments: {}, callId: 'c1' }; } };
   const wts = { async createSummaryCard() { return { statusCode: 201, body: {} }; }, async transfer() { throw new Error('falha'); } };
   assert.deepEqual(await simulateMainFlow({ ...context, messageId: 'm-ficticia', consultation: state }, prompts, model, api, undefined, wts), { status: 'blocked', reason: 'human_transfer_not_confirmed' });

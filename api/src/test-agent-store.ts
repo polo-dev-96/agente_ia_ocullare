@@ -10,11 +10,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { normalizeOutgoing } from './outgoing.js';
 import type { ClinicEffects } from './clinic-effects.js';
 import type { WtsConsultationEffects } from './wts-consultation-effects.js';
+import type { Supervisor } from './supervisor.js';
 
 /** Consome eventos em modo de simulação. Não envia mensagens nem altera a fila de produção. */
 export class TestAgentStore {
   private readonly pool: pg.Pool;
-  constructor(url: string, private readonly deps: { prompts: Record<AgentModule, string>; model: () => ModelAdapter; clinic: SpecialtyApi; effects?: ClinicEffects; wtsEffects?: WtsConsultationEffects; knowledge?: KnowledgeRetriever; bufferWindowMs?: number; delivery?: { senders: Record<Channel, string>; resumeChatbot?: boolean } }) {
+  constructor(url: string, private readonly deps: { prompts: Record<AgentModule, string>; model: () => ModelAdapter; clinic: SpecialtyApi; effects?: ClinicEffects; wtsEffects?: WtsConsultationEffects; knowledge?: KnowledgeRetriever; supervisor?: Supervisor; bufferWindowMs?: number; delivery?: { senders: Record<Channel, string>; resumeChatbot?: boolean } }) {
     if (!Number.isInteger(deps.bufferWindowMs ?? 0) || (deps.bufferWindowMs ?? 0) < 0 || (deps.bufferWindowMs ?? 0) > 3600000) throw new Error('invalid_buffer_window');
     this.pool = new pg.Pool({ connectionString: url, connectionTimeoutMillis: 5000, max: 4 });
   }
@@ -72,7 +73,7 @@ export class TestAgentStore {
       const result = await simulateIncomingTurn({ channel: event.channel as Channel, sessionId: event.session_id, payloads: batch.map(row => row.payload),
         state: { contactId: row?.contact_id ?? null, consultation: row?.consultation ?? { etapa: 'inicio' }, exams: row?.exams ?? {} },
         marker, processedIds: new Set(marker ? [marker.id] : []), history: row?.history ?? [], now: new Date() },
-        { source: localMessageSource, media: disabledMedia, prompts: this.deps.prompts, model: this.deps.model(), clinic: this.deps.clinic, effects: this.deps.effects, wtsEffects: this.deps.wtsEffects, knowledge: this.deps.knowledge });
+        { source: localMessageSource, media: disabledMedia, prompts: this.deps.prompts, model: this.deps.model(), clinic: this.deps.clinic, effects: this.deps.effects, wtsEffects: this.deps.wtsEffects, knowledge: this.deps.knowledge, supervisor: this.deps.supervisor });
       if (result.status === 'blocked') {
         await client.query(`INSERT INTO ${resultsTable} (event_id,status,reason) VALUES ($1,$2,$3)`, [batch[0].id, 'blocked', result.reason]);
       } else {
