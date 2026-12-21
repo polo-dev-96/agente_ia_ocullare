@@ -1,0 +1,34 @@
+[
+  {
+    "file": "workflow-principal\\IA[HOMOLOGAÇÃO FIXO].json",
+    "id": "rKq5wekBpPich4zw",
+    "equal": false,
+    "different_top_level_keys": [
+      "createdAt",
+      "isArchived",
+      "meta",
+      "shared",
+      "triggerCount",
+      "updatedAt",
+      "versionCounter"
+    ],
+    "nodes_equal": true,
+    "connections_equal": true
+  },
+  {
+    "file": "workflow-principal\\IA[HOMOLOGAÇÃO-MOVEL].json",
+    "id": "C67LlDqLUNscK4Yg",
+    "equal": false,
+    "different_top_level_keys": [
+      "createdAt",
+      "isArchived",
+      "meta",
+      "shared",
+      "triggerCount",
+      "updatedAt",
+      "versionCounter"
+    ],
+    "nodes_equal": true,
+    "connections_equal": true
+  }
+]

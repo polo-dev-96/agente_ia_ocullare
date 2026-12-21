@@ -62,6 +62,54 @@ test('urgência tem prioridade mesmo durante troca pendente', async () => {
   const urgent = await supervisedRoute(broken, 'Perdi a visão de repente, urgente!', initial.decision.consultation, initial.decision.exams, []);
   assert.equal(urgent.decision.route, 'consulta'); assert.equal(urgent.reply, undefined); assert.equal(urgent.decision.consultation.supervisor_troca_pendente, undefined); assert.equal(urgent.decision.exams.suspenso_por_troca_de_modulo, true);
 });
+test('exposição ocular a partículas com sintomas interrompe exames mesmo sem classificador', async () => {
+  const exam = { ativo: true, iniciado_explicitamente: true, etapa: 'aguardando_exame', exames: ['OCT'] };
+  const pending = await supervisedRoute(mock('consulta', true), 'quero consulta', { modulo_rota_ocullare: 'exames' }, exam, []);
+  for (const message of ['Entrou poeira de MDF no meu olho e está muito inchado', 'Caiu serragem no olho.\nEstou com dor', 'Partículas no olho, não consigo abrir']) {
+    const result = await supervisedRoute(broken, message, pending.decision.consultation, pending.decision.exams, []);
+    assert.equal(result.decision.reason, 'supervisor_urgencia');
+    assert.equal(result.decision.route, 'consulta');
+    assert.equal(result.reply, undefined);
+    assert.equal(result.decision.consultation.supervisor_troca_pendente, undefined);
+    assert.equal(result.decision.exams.suspenso_por_troca_de_modulo, true);
+    assert.deepEqual(result.decision.exams.exames, ['OCT']);
+  }
+  const routine = await supervisedRoute(mock('exames'), 'Quero fazer OCT. Trabalho com MDF.', { modulo_rota_ocullare: 'exames' }, exam, []);
+  assert.equal(routine.decision.route, 'exames');
+});
+test('transferência de urgência informa o resultado real e encerra as ações automáticas', async () => {
+  const context = { ...base, messageId: 'msg', message: 'Entrou poeira de MDF no meu olho e está inchado',
+    consultation: { modulo_rota_ocullare: 'exames' }, exams: { ativo: true, iniciado_explicitamente: true, etapa: 'aguardando_exame' } };
+  for (const fail of [false, true]) {
+    let transfers = 0, calls = 0;
+    const wts = { async createSummaryCard() { throw new Error('não chamar'); }, async transfer(_id: string, _summary: string, kind: string) {
+      assert.equal(kind, 'urgencia'); transfers++; if (fail) throw new Error('falha');
+    } };
+    const model: ModelAdapter = { async step(input) {
+      calls++;
+      if (calls === 1) return { type: 'tool', name: 'atribuirUrgencia', arguments: { resumo: 'Contato ocular com poeira de MDF e inchaço.' }, callId: 'urgente' };
+      assert.deepEqual(input.tools, []);
+      assert.match(input.transcript.at(-1)!.text, /Encaminhamento confirmado/);
+      return { type: 'final', text: 'Encaminhei seu atendimento para nossa equipe de urgência.' };
+    } };
+    const result = await simulateMainFlow(context, prompts, model, clinic, undefined, wts, undefined, broken);
+    assert.equal(result.status, 'simulated');
+    if (result.status !== 'simulated') continue;
+    assert.equal(result.route, 'consulta');
+    assert.equal(transfers, 1);
+    assert.equal(calls, fail ? 1 : 2);
+    assert.match(result.response, fail ? /Não consegui confirmar/ : /Encaminhei/);
+    if (fail) assert.match(result.response, /avaliação médica presencial de urgência/);
+    else {
+      assert.equal(result.consultation.transferencia_urgencia_concluida, true);
+      const next = await simulateMainFlow({ ...context, message: 'ok', consultation: result.consultation, exams: result.exams }, prompts, model, clinic, undefined, wts, undefined, broken);
+      assert.equal(next.status, 'simulated');
+      if (next.status === 'simulated') assert.match(next.response, /já foi encaminhado/);
+      assert.equal(transfers, 1);
+      assert.equal(calls, 2);
+    }
+  }
+});
 test('urgência ignora a seleção de horário pendente e chega ao agente de consultas', async () => {
   let calls = 0;
   const model: ModelAdapter = { async step() { calls++; return { type: 'final', text: 'Vou direcionar sua urgência.' }; } };

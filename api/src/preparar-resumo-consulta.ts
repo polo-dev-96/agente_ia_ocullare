@@ -1,4 +1,5 @@
 import type { ConsultationState, SpecialtyResult } from './consultar-especialidades.js';
+import { VALOR_CONSULTA_PARTICULAR_FORMATADO } from './consulta-valor.js';
 const obj = (v: unknown): Record<string, unknown> | null => v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : null;
 
 /** Regras do nó Processar Resumo V6.2; a criação do card é um efeito separado. */
@@ -30,7 +31,7 @@ export function prepararResumoConsulta(input: ConsultationState, now: Date, cont
     const summary = { tipo: 'encaminhamento_humano', paciente: String(patient.nome ?? '').trim(), paciente_id: Number(patient.id),
       cpf_mascarado: cpf.length === 11 ? `XXX.XXX.XXX-${cpf.slice(-2)}` : 'CPF cadastrado', data_nascimento: birth,
       especialidade: specialty!.nome, medico: doctor!.nome, data: null, hora: null, modalidade: mode, convenio: ins,
-      valor: state.modalidade === 'particular' ? 'R$ 400,00' : null, telefone: phone, motivo: 'Agenda deste profissional é tratada pela equipe humana.' };
+      valor: state.modalidade === 'particular' ? VALOR_CONSULTA_PARTICULAR_FORMATADO : null, telefone: phone, motivo: 'Agenda deste profissional é tratada pela equipe humana.' };
     const transferSummary = ['SOLICITAÇÃO DE AGENDAMENTO — TRANSFERÊNCIA HUMANA', `Paciente: ${summary.paciente}`, `CPF: ${summary.cpf_mascarado}`,
       ...(birth ? [`Nascimento: ${birth}`] : []), `Especialidade: ${summary.especialidade}`, `Profissional: ${summary.medico}`, `Atendimento: ${mode}`,
       ...(ins ? [`Convênio: ${ins}`] : []), phone ? `Telefone: ${phone}` : null, 'Data/horário: não selecionados — equipe humana deve verificar disponibilidade.'].filter(Boolean).join('\n');
@@ -67,7 +68,7 @@ export function prepararResumoConsulta(input: ConsultationState, now: Date, cont
   const summary = { paciente: patient?.nome, cpf_mascarado: cpf.length === 11 ? `XXX.XXX.XXX-${cpf.slice(-2)}` : 'CPF cadastrado',
     especialidade: obj(slot?.especialidade_agendamento)?.nome, medico: obj(slot?.medico)?.nome, data: slot?.data, hora: slot?.hora,
     modalidade: state.modalidade === 'convenio' ? 'Convênio' : 'Particular', convenio: state.modalidade === 'convenio' ? insurance?.nome : null,
-    valor: state.modalidade === 'particular' ? 'R$ 400,00' : null, telefone: String(patient?.telefone ?? '').replace(/\D/g, '') };
+    valor: state.modalidade === 'particular' ? VALOR_CONSULTA_PARTICULAR_FORMATADO : null, telefone: String(patient?.telefone ?? '').replace(/\D/g, '') };
   Object.assign(state, { resumo_apresentado: true, resumo_gerado_em: now.toISOString(), etapa: 'aguardando_confirmacao' });
   return { state, response: { sucesso: true, status: 'resumo_pronto', resumo: summary,
     dados_tecnicos: { slot_id: slot?.id, especialidade_id: obj(slot?.especialidade_agendamento)?.id } } };

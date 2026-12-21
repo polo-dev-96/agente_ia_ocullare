@@ -1,0 +1,110 @@
+name: ocullare-ia
+
+x-agent-image: &agent-image
+  image: ocullare-ia-api:local
+  pull_policy: never
+
+x-database-env: &database-env
+  NODE_ENV: production
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: ocullare
+  POSTGRES_DB: ocullare_ia
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ocullare_ia
+      POSTGRES_USER: ocullare
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ocullare -d ocullare_ia"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    logging: *logging
+
+  migrate:
+    <<: *agent-image
+    command: ["node", "dist/migrate.js"]
+    environment:
+      <<: *database-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    logging: *logging
+
+  api:
+    <<: *agent-image
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${AGENT_BIND_IP:-10.20.30.51}:${AGENT_HTTP_PORT:-3015}:3000"
+    environment:
+      <<: *database-env
+      ENABLED_CHANNELS: ${ENABLED_CHANNELS:-fixo}
+      CAPTURE_WEBHOOKS: ${CAPTURE_WEBHOOKS:-false}
+      AGENT_WORKER_ENABLED: ${AGENT_WORKER_ENABLED:-false}
+      WEBHOOK_FIXO_TOKEN: ${WEBHOOK_FIXO_TOKEN:-}
+      WEBHOOK_MOVEL_TOKEN: ${WEBHOOK_MOVEL_TOKEN:-}
+      WEBHOOK_FIXO_PATH_SECRET: ${WEBHOOK_FIXO_PATH_SECRET:-}
+      WEBHOOK_MOVEL_PATH_SECRET: ${WEBHOOK_MOVEL_PATH_SECRET:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 8s
+      start_period: 45s
+      retries: 4
+    logging: *logging
+
+  worker:
+    <<: *agent-image
+    profiles: ["atendimento"]
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 5m
+    command: ["node", "dist/agent-worker.js"]
+    environment:
+      <<: *database-env
+      AGENT_WORKER_ENABLED: ${AGENT_WORKER_ENABLED:-false}
+      ENABLED_CHANNELS: ${ENABLED_CHANNELS:-fixo}
+      AGENT_POLL_MS: ${AGENT_POLL_MS:-2000}
+      AGENT_BUFFER_WINDOW_MS: ${AGENT_BUFFER_WINDOW_MS:-20000}
+      SUPERVISOR_ENABLED: ${SUPERVISOR_ENABLED:-true}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
+      OPENAI_TRANSCRIBE_MODEL: ${OPENAI_TRANSCRIBE_MODEL:-gpt-transcribe}
+      OCULLARE_API_BASE_URL: ${OCULLARE_API_BASE_URL:-https://ocullare.ippolo.com.br/api/v1/}
+      OCULLARE_API_HEADER_NAME: ${OCULLARE_API_HEADER_NAME:-Authorization}
+      OCULLARE_API_HEADER_VALUE: ${OCULLARE_API_HEADER_VALUE:-}
+      PINECONE_API_KEY: ${PINECONE_API_KEY:-}
+      PINECONE_INDEX_NAME: ${PINECONE_INDEX_NAME:-baseocullare}
+      IMAGE_MEDIA_ALLOWED_HOSTS: ${IMAGE_MEDIA_ALLOWED_HOSTS:-cdn.flw.chat}
+      WTS_API_TOKEN: ${WTS_API_TOKEN:-}
+      FIXO_BOT_KEY: ${FIXO_BOT_KEY:-}
+      FIXO_WHATSAPP_NUMBER: ${FIXO_WHATSAPP_NUMBER:-}
+      MOVEL_BOT_KEY: ${MOVEL_BOT_KEY:-}
+      MOVEL_WHATSAPP_NUMBER: ${MOVEL_WHATSAPP_NUMBER:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    logging: *logging
+
+volumes:
+  postgres_data:

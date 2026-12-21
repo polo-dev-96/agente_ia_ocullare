@@ -9,6 +9,7 @@ export interface EventInput {
 export interface EventStore {
   accept(event: EventInput): Promise<'accepted' | 'duplicate'>;
   ready(): Promise<boolean>;
+  workerReady?(): Promise<boolean>;
   close(): Promise<void>;
 }
 

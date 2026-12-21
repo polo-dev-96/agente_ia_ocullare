@@ -9,7 +9,7 @@ const media: MediaProcessors = {
   extractPdf: async () => 'texto do documento'
 };
 const msg = (id: string, sec: number, text = id): IncomingMessage => ({ id, createdAt: `2026-01-01T00:00:0${sec}.000Z`, type: 'TEXT', text });
-const attachment = (id: string, sec: number, mimeType: string): IncomingMessage => ({ ...msg(id, sec), type: 'FILE', details: { file: { mimeType, publicUrl: 'https://example.invalid/ficticio' } } });
+const attachment = (id: string, sec: number, mimeType: string): IncomingMessage => ({ ...msg(id, sec, ''), type: 'FILE', details: { file: { mimeType, publicUrl: 'https://example.invalid/ficticio' } } });
 
 test('deduplica, ordena e mantém mensagens posteriores ao marcador encontrado', () => {
   const result = orderPending([msg('b', 2), msg('a', 1), msg('b', 2, 'versão nova'), msg('c', 3)], 'a');

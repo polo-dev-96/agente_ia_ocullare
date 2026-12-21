@@ -44,3 +44,15 @@ test('GPT-6 Luna mantém execução sem raciocínio adicional na Responses API',
   const result = await model.step({ system: 'teste', transcript: [{ role: 'user', text: 'oi' }], tools: [] });
   assert.equal(result.type, 'final');
 });
+test('falha transitória repete apenas a inferência com o mesmo histórico', async () => {
+  const attempts: string[] = [];
+  const model = new OpenAIResponsesModel('chave-ficticia', 'gpt-6-luna', async (_url, init) => {
+    attempts.push(String(init?.body));
+    if (attempts.length === 1) return new Response(null, { status: 503 });
+    return Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: 'Olá.' }] }] });
+  });
+  const result = await model.step({ system: 'teste', transcript: [{ role: 'user', text: 'oi' }], tools: [] });
+  assert.equal(result.type, 'final');
+  assert.equal(attempts.length, 2);
+  assert.equal(attempts[0], attempts[1]);
+});

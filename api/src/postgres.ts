@@ -31,5 +31,11 @@ export class PostgresEventStore implements EventStore {
       return result.rows[0]?.ready === true;
     } catch { return false; }
   }
+  async workerReady(): Promise<boolean> {
+    try {
+      const result = await this.pool.query("SELECT EXISTS (SELECT 1 FROM agent_worker_heartbeat WHERE heartbeat_at > clock_timestamp() - interval '45 seconds') AS ready");
+      return result.rows[0]?.ready === true;
+    } catch { return false; }
+  }
   async close(): Promise<void> { await this.pool.end(); }
 }

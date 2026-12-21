@@ -84,3 +84,30 @@ test('rota secreta isolada aceita somente o caminho configurado', async () => {
     assert.equal(accepted.statusCode, 202); assert.equal(accepted.json().status, 'accepted');
   } finally { await app.close(); }
 });
+
+test('webhooks de produção autenticam cada canal, por segredo de rota ou cabeçalho válido', async () => {
+  const fixed = 'f'.repeat(48), mobile = 'm'.repeat(48);
+  const store = new MemoryStore();
+  const app = await createApp({ ...config, webhookPathSecrets: { fixo: fixed, movel: mobile }, webhookTokens: { fixo: '', movel: config.webhookTokens.movel } }, store);
+  try {
+    const post = (url: string, token?: string) => app.inject({ method: 'POST', url, payload: body, ...(token ? { headers: { 'x-webhook-token': token } } : {}) });
+    assert.equal((await post('/webhooks/wts/fixo')).statusCode, 401);
+    assert.equal((await post(`/webhooks/wts/fixo/${mobile}`)).statusCode, 401);
+    assert.equal((await post(`/webhooks/wts/fixo/${fixed}`)).statusCode, 202);
+    assert.equal((await post(`/webhooks/wts/movel/${mobile}`)).statusCode, 202);
+    assert.equal((await post('/webhooks/wts/movel', config.webhookTokens.movel)).json().status, 'duplicate');
+  } finally { await app.close(); }
+});
+
+test('prontidão de produção diferencia API disponível de agente sem heartbeat', async () => {
+  const store = new MemoryStore();
+  let workerReady = false;
+  const app = await createApp({ ...config, processingExpected: true }, Object.assign(store, { workerReady: async () => workerReady }));
+  try {
+    assert.equal((await app.inject({ method: 'GET', url: '/health/ready' })).statusCode, 503);
+    workerReady = true;
+    const res = await app.inject({ method: 'GET', url: '/health/ready' });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.json().processingEnabled, true);
+  } finally { await app.close(); }
+});

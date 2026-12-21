@@ -8,7 +8,7 @@ export interface IncomingMessage {
   details?: { file?: { mimeType?: string; publicUrl?: string } };
 }
 export type MessageFailure = 'invalid_message' | 'invalid_date' | 'unsupported_media' | 'media_unavailable' | 'empty_content';
-export type Prepared = { ok: true; text: string; image: string | null; lastProcessedId: string; ids: string[] }
+export type Prepared = { ok: true; text: string; image: string | null; imageDescriptions: string[]; pdfDescriptions: string[]; hasAudio: boolean; lastProcessedId: string; ids: string[] }
   | { ok: false; reason: MessageFailure; patientMessage: string };
 
 export interface MediaProcessors {
@@ -44,6 +44,9 @@ export async function prepareMessages(messages: IncomingMessage[], media: MediaP
   const pending = orderPending(messages, lastRepliedId);
   let text = '';
   let image: string | null = null;
+  const imageDescriptions: string[] = [];
+  const pdfDescriptions: string[] = [];
+  let hasAudio = false;
   for (const message of pending) {
     let content: string;
     if (message.type === 'TEXT') {
@@ -51,14 +54,15 @@ export async function prepareMessages(messages: IncomingMessage[], media: MediaP
     } else {
       const file = message.details?.file;
       if (!file || typeof file.mimeType !== 'string' || typeof file.publicUrl !== 'string') return failure('unsupported_media');
-      const input = { mimeType: file.mimeType, publicUrl: file.publicUrl };
+      const input = { mimeType: file.mimeType.split(';')[0]!.trim().toLowerCase(), publicUrl: file.publicUrl };
       try {
-        if (input.mimeType.startsWith('audio/')) content = await media.transcribe(input);
-        else if (input.mimeType.startsWith('image/')) content = await media.analyzeImage(input, 'O que tem nessa imagem?');
-        else if (input.mimeType === 'application/pdf') content = `Conteudo de um PDF fornecido: ${await media.extractPdf(input)}`;
+        if (input.mimeType.startsWith('audio/')) { content = await media.transcribe(input); hasAudio = true; }
+        else if (input.mimeType.startsWith('image/')) { content = await media.analyzeImage(input, 'O que tem nessa imagem?'); imageDescriptions.push(content); }
+        else if (input.mimeType === 'application/pdf') { const description = await media.extractPdf(input); pdfDescriptions.push(description); content = `Conteudo de um PDF fornecido: ${description}`; }
         else return failure('unsupported_media');
       } catch { return failure('media_unavailable'); }
       if (typeof content !== 'string' || !content.trim()) return failure('media_unavailable');
+      if (typeof message.text === 'string' && message.text.trim()) text += message.text.trim() + '\n';
     }
     const matches = content.match(/https?:\/\/[^\s]+/g);
     if (matches && !image) {
@@ -67,5 +71,5 @@ export async function prepareMessages(messages: IncomingMessage[], media: MediaP
     } else text += content + '\n';
   }
   if (!text.trim()) return failure('empty_content');
-  return { ok: true, text: text.trim(), image, lastProcessedId: pending.at(-1)?.id ?? '', ids: pending.map(m => m.id) };
+  return { ok: true, text: text.trim(), image, imageDescriptions, pdfDescriptions, hasAudio, lastProcessedId: pending.at(-1)?.id ?? '', ids: pending.map(m => m.id) };
 }

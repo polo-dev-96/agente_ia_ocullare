@@ -10,6 +10,17 @@ export interface RouteDecision {
   exams: ExamState;
 }
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+/** Sinais explícitos de alerta têm prioridade sobre o módulo e a etapa atual. */
+export function hasUrgentOcularSignal(message: string): boolean {
+  const text = normalize(message);
+  const ocular = /\b(olhos?|oculares?|visao|palpebras?)\b/.test(text);
+  const particles = /\b(poeira|serragem|mdf|particulas?|po de madeira|corpo estranho)\b/.test(text);
+  const symptoms = /\b(dor|doendo|dolorid[oa]s?|inchad[oa]s?|inchaco|edema|dificuldade (?:de|para) abrir|nao (?:consigo|consegue) abrir|visao (?:turva|embacada)|alteracao (?:na|da|de) visao|enxergando mal)\b/;
+  const reported = text.replace(/\b(?:sem|nao (?:tenho|sinto|ha|estou com))\s+(?:nenhum[ao]?\s+)?(?:dor|inchaco|edema|alteracao (?:na|da|de) visao)\b/g, '');
+  return /\b(urgente|urgencia|emergencia|produto quimico|acido no olho|trauma ocular|pancada no olho|perda subita da visao|perdi a visao|cegueira subita|cortina na visao)\b/.test(text)
+    || /\b(dor intensa|dor muito forte|dor subita)\b/.test(text) && ocular
+    || particles && ocular && symptoms.test(reported);
+}
 function wantsConsultation(m: string): boolean {
   if (/^(consulta|consultas|consulta oftalmo|consulta oftalmologica|consulta com oftalmo|consulta com oftalmologista|oftalmologista)$/.test(m)) return true;
   return /\b(quero|preciso|gostaria|prefiro|desejo|agendar|marcar|fazer|realizar|trocar|mudar|seguir|passar)\b/.test(m)
@@ -25,6 +36,12 @@ function wantsExams(m: string): boolean {
 }
 export function routeMessage(message: string, consultation: ConsultationState = {}, exams: ExamState = {}): RouteDecision {
   const m = normalize(message);
+  if (hasUrgentOcularSignal(message)) {
+    const nextConsultation: ConsultationState = { ...consultation, modulo_rota_ocullare: 'consulta' };
+    delete nextConsultation.supervisor_troca_pendente;
+    return { route: 'consulta', reason: 'urgencia_prioritaria', startExams: false, persistLock: true, consultation: nextConsultation,
+      exams: exams.ativo ? { ...exams, ativo: false, suspenso_por_troca_de_modulo: true } : { ...exams } };
+  }
   const etapa = String(consultation.etapa || 'inicio');
   const inProgress = !['inicio', 'concluido'].includes(etapa);
   const completed = etapa === 'concluido';

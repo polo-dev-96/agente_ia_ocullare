@@ -45,12 +45,12 @@ export class WtsChatbot {
 export class PostgresChatbotContinuations {
   private readonly pool: pg.Pool;
   constructor(url: string) { this.pool = new pg.Pool({ connectionString: url, connectionTimeoutMillis: 5000, max: 4 }); }
-  async next(afterEventId: string): Promise<string | null> {
+  async next(afterEventId: string, enabledChannels: readonly Channel[] = ['fixo', 'movel']): Promise<string | null> {
     if (!/^\d+$/.test(afterEventId)) throw new Error('invalid_event_watermark');
     const result = await this.pool.query(`SELECT c.outgoing_id FROM test_chatbot_continuations c
       JOIN outgoing_messages o ON o.id=c.outgoing_id JOIN test_delivery_results r ON r.outgoing_id=o.id
       JOIN incoming_events e ON e.id=r.event_id
-      WHERE e.id>$1::bigint AND o.status='accepted' AND c.status='pending' ORDER BY e.id LIMIT 1`, [afterEventId]);
+      WHERE e.id>$1::bigint AND o.status='accepted' AND c.status='pending' AND e.channel=ANY($2::text[]) ORDER BY e.id LIMIT 1`, [afterEventId, enabledChannels]);
     return result.rows[0]?.outgoing_id ?? null;
   }
   async run(id: string, sender: WtsChatbot): Promise<SendResult | { status: 'not_claimed' }> {

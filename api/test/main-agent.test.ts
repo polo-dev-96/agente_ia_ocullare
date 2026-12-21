@@ -27,8 +27,8 @@ test('fluxo principal simulado chama a ferramenta de especialidades e retorna re
   if (result.status === 'simulated') { assert.equal(result.route, 'consulta'); assert.equal(result.consultation.etapa, 'aguardando_especialidade'); }
 });
 test('exames não recebem ferramenta de consulta e chamadas indevidas são bloqueadas', async () => {
-  const model: ModelAdapter = { async step(input) { assert.deepEqual(input.tools.map(t => t.name), ['consultar_exames_ex', 'selecionar_exames_ex', 'definir_modalidade_exame', 'selecionar_convenio_exame', 'preparar_resumo_exame_minimo']); return { type: 'tool', name: 'consultar_especialidades', arguments: { selecao: 'LISTAR' }, callId: 'call-ficticia' }; } };
-  const result = await simulateMainFlow({ ...context, message: 'Preciso agendar exame' }, prompts, model, api);
+  const model: ModelAdapter = { async step(input) { assert.deepEqual(input.tools.map(t => t.name), ['consultar_exames_ex', 'selecionar_exames_ex', 'definir_modalidade_exame', 'selecionar_convenio_exame', 'preparar_resumo_exame_minimo', 'validar_cadastrar_paciente_exame', 'definir_pedido_medico_exame', 'definir_data_preferencial_exame']); return { type: 'tool', name: 'consultar_especialidades', arguments: { selecao: 'LISTAR' }, callId: 'call-ficticia' }; } };
+  const result = await simulateMainFlow({ ...context, message: 'Preciso agendar exame fictício' }, prompts, model, api);
   assert.deepEqual(result, { status: 'blocked', reason: 'tool_not_available' });
 });
 test('fluxo de exames consulta e seleciona preservando os dados de consulta', async () => {
@@ -39,7 +39,7 @@ test('fluxo de exames consulta e seleciona preservando os dados de consulta', as
     return { type: 'final', text: 'Exame selecionado.' };
   } };
   const clinic = { ...api, async exams() { return { statusCode: 200, body: [{ id: 1, nome: 'Exame fictício', procedimento: null }] }; } };
-  const result = await simulateMainFlow({ ...context, message: 'Preciso agendar exame' }, prompts, model, clinic);
+  const result = await simulateMainFlow({ ...context, message: 'Preciso agendar exame fictício' }, prompts, model, clinic);
   assert.equal(result.status, 'simulated');
   if (result.status === 'simulated') { assert.equal(result.exams.etapa, 'aguardando_modalidade_exame'); assert.deepEqual(result.consultation, { ...context.consultation, modulo_rota_ocullare: 'exames' }); }
 });
@@ -75,11 +75,15 @@ test('agenda especial cria card antes de autorizar transferência humana', async
   const result = await simulateMainFlow({ ...context, messageId: 'mensagem-ficticia', message: 'Quero consulta', consultation: state }, prompts, model, api, undefined, wts);
   assert.equal(result.status, 'simulated'); assert.deepEqual(order, ['card', 'transfer']);
 });
-test('falha da transferência não gera resposta de sucesso', async () => {
+test('falha da transferência de urgência informa a falha e orienta avaliação', async () => {
   const model: ModelAdapter = { async step() { return { type: 'tool', name: 'atribuirUrgencia', arguments: { resumo: 'Resumo fictício' }, callId: 'c1' }; } };
   const wts = { async createSummaryCard() { return { statusCode: 201, body: {} }; }, async transfer() { throw new Error('falha'); } };
   const result = await simulateMainFlow({ ...context, messageId: 'mensagem-ficticia' }, prompts, model, api, undefined, wts);
-  assert.deepEqual(result, { status: 'blocked', reason: 'human_transfer_not_confirmed' });
+  assert.equal(result.status, 'simulated');
+  if (result.status === 'simulated') {
+    assert.match(result.response, /Não consegui confirmar o encaminhamento/);
+    assert.match(result.response, /avaliação médica presencial de urgência sem demora/);
+  }
 });
 test('consulta percorre cadastro, resumo com card e agendamento confirmado usando efeitos simulados', async () => {
   const state = { etapa: 'aguardando_dados_cadastro', paciente_status: 'nao', cpf: '52998224725', modalidade: 'particular', modalidade_confirmada_paciente: 'particular',

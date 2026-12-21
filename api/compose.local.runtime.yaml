@@ -1,0 +1,8 @@
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:55400:5432"
+  api:
+    environment:
+      ENABLED_CHANNELS: fixo
+      CAPTURE_WEBHOOKS: "true"

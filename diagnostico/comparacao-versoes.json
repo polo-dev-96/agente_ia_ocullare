@@ -1,0 +1,1681 @@
+[
+  {
+    "old": "sDTtOAknoepIasII",
+    "selected": "bLUG8rpxJQmOAKTN",
+    "old_file": "workflows\\Ocullare\\tools_consulta\\consultar_medicos_V6_2_1_ESTADO_sDTtOAknoepIasII.json",
+    "selected_file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_medicos_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_bLUG8rpxJQmOAKTN.json",
+    "old_nodes": [
+      {
+        "name": "Entrada - Médicos V6",
+        "id": "9aafd425-c1af-4f3a-8ced-0a269e1c82ad",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "sessionId"
+              },
+              {
+                "name": "selecao"
+              }
+            ]
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "6a0a8541aa65363f199d4de97af0e1322632f9668dae646073adcc0395f0c9b7"
+      },
+      {
+        "name": "Get Estado - Médicos",
+        "id": "208ff6fb-3621-45e3-a4cf-511e020a57a7",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "get",
+          "propertyName": "stateRaw",
+          "key": "={{ 'ocullare:consulta:' + $('Entrada - Médicos V6').first().json.sessionId }}",
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "943e5fc250281d2e0ef1bb3cbd7d3b3e9dc42f765e0f35ef7f1c12621f15387a"
+      },
+      {
+        "name": "Preparar Médicos V6",
+        "id": "bddfffd0-7eae-4964-84ad-30c4b1aecab1",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nfunction parseState(raw) {\n  if (!raw) return { versao: 6, etapa: 'inicio' };\n  if (typeof raw === 'object') return raw;\n  try {\n    const obj = JSON.parse(String(raw));\n    return obj && typeof obj === 'object' ? obj : { versao: 6, etapa: 'inicio' };\n  } catch {\n    return { versao: 6, etapa: 'inicio' };\n  }\n}\nfunction norm(v) {\n  return String(v ?? '')\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .trim().toLowerCase();\n}\n\nconst input = $('Entrada - Médicos V6').first().json;\nconst state = parseState($json.stateRaw);\nconst especialidade_id = Number(state?.especialidade?.id ?? 0);\nreturn [{json:{\n  state, selecao:String(input.selecao ?? '').trim(),\n  especialidade_id,\n  validacao_ok:Number.isInteger(especialidade_id) && especialidade_id > 0\n}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "68d23cda66e9e152d2f38cc365497ecbf8a31fad028de2c918bbfad165a656fa"
+      },
+      {
+        "name": "Estado Médico Válido?",
+        "id": "8af0b543-c7e2-45a2-86a3-cf251525d9c1",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "a14de3df-353f-4ac8-a22f-4c2c449e24f9",
+                "leftValue": "={{ $json.validacao_ok }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "7eb1902d94ddd1e925aad11cb524337349ae629b9924b3c7f7dd2e6815879e69"
+      },
+      {
+        "name": "GET - Médicos V6",
+        "id": "05054508-f843-483f-b61c-ca2bfd34a37d",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/medicos/?especialidade=' + $json.especialidade_id + '&page_size=100&ordering=nome' }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "fullResponse": true,
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "cc900749843e29ec7ed24d54ad783c08d9c128b4eba9eced8d7f94c7387b316d"
+      },
+      {
+        "name": "Processar Médicos V6",
+        "id": "0b6e2a17-0ef0-434a-a1f2-aa14350c7df9",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nfunction parseState(raw) {\n  if (!raw) return { versao: 6, etapa: 'inicio' };\n  if (typeof raw === 'object') return raw;\n  try {\n    const obj = JSON.parse(String(raw));\n    return obj && typeof obj === 'object' ? obj : { versao: 6, etapa: 'inicio' };\n  } catch {\n    return { versao: 6, etapa: 'inicio' };\n  }\n}\nfunction norm(v) {\n  return String(v ?? '')\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .trim().toLowerCase();\n}\n\nconst ctx = $('Preparar Médicos V6').first().json;\nconst state = ctx.state;\nconst raw = ctx.selecao;\nconst response = $json;\nconst statusCode = Number(response.statusCode ?? 0);\nconst body = response.body ?? response.data ?? response;\nlet resposta;\n\nif (statusCode < 200 || statusCode >= 300) {\n  resposta = {sucesso:false,status:'erro_api',mensagem:'Não foi possível consultar os médicos.'};\n} else {\n  const lista = Array.isArray(body) ? body : (Array.isArray(body?.results) ? body.results : null);\n  if (!Array.isArray(lista)) {\n    resposta = {sucesso:false,status:'retorno_invalido',mensagem:'A API retornou médicos em formato inesperado.'};\n  } else {\n    const opcoes = lista\n      .filter(x => x && Number(x.id)>0 && String(x.nome ?? '').trim())\n      .map((x,i)=>({opcao:i+1,medico_id:Number(x.id),nome:String(x.nome).trim(),crm:x.crm ?? null}));\n\n    if (raw.toUpperCase() === 'LISTAR') {\n      state.etapa='aguardando_medico';\n      state.ultima_lista={tipo:'medicos',opcoes};\n      resposta={sucesso:true,status:'lista_medicos',total:opcoes.length,opcoes};\n    } else {\n      let sel=null;\n      const n=Number(raw);\n      if(Number.isInteger(n)&&n>=1&&n<=opcoes.length) sel=opcoes[n-1];\n      if(!sel && raw){\n        const alvo=norm(raw);\n        const exatos=opcoes.filter(x=>norm(x.nome)===alvo);\n        if(exatos.length===1) sel=exatos[0];\n      }\n      if(!sel){\n        resposta={sucesso:false,status:'opcao_invalida',mensagem:'O médico informado não corresponde a uma opção válida.',opcoes};\n      }else{\n        state.medico={id:sel.medico_id,nome:sel.nome,crm:sel.crm};\n        state.slots=[];\n        state.slot=null;\n        state.resumo_apresentado=false;\n        state.ultima_lista=null;\n\n        if(state.modalidade==='particular'){\n          state.etapa='pronto_consultar_agenda';\n        }else if(state.modalidade==='convenio' && state?.convenio?.id){\n          state.etapa='pronto_consultar_agenda';\n        }else{\n          state.etapa='aguardando_modalidade';\n        }\n        resposta={sucesso:true,status:'medico_selecionado',selecionado:sel};\n      }\n    }\n  }\n}\nreturn [{json:{state,resposta}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "be0d924e15bedb754db53d1291c5f72996d589f5556373ed5b428ce3c7afdf8e"
+      },
+      {
+        "name": "Erro Estado - Médicos V6",
+        "id": "f4421d0c-f164-4df8-aa81-2d437683bc41",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nconst state=$json.state;\nreturn [{json:{state,resposta:{\n  sucesso:false,status:'estado_invalido',\n  mensagem:'Selecione uma especialidade válida antes de consultar médicos.'\n}}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "0d4be1f1dde934b4d2009033c20fba0ccf44d62b7022d5e07ecc428e6ea71f43"
+      },
+      {
+        "name": "Salvar Estado - Médicos",
+        "id": "65c22f3b-7eea-4db8-a2f6-8dfc769c6be3",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "set",
+          "key": "={{ 'ocullare:consulta:' + $('Entrada - Médicos V6').first().json.sessionId }}",
+          "value": "={{ JSON.stringify($json.state) }}"
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "70b3ca1517d387cb29f471d111cca87f33e1902a74baf6ad79aeb96fdf4ade45"
+      },
+      {
+        "name": "Retorno - Médicos V6",
+        "id": "52df4a81-923f-46b1-8b22-88cbe9471c93",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nlet resposta;\ntry { resposta = $('Processar Médicos V6').first().json.resposta; } catch {}\nif (!resposta) { try { resposta = $('Erro Estado - Médicos V6').first().json.resposta; } catch {} }\nreturn [{json:resposta ?? {sucesso:false,status:'erro_interno',mensagem:'Não foi possível concluir a consulta de médicos.'}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "d77dea4a665ecb2df706e883fc61d2ff8cfbddc1a3227848781d1dae1d113cbf"
+      }
+    ],
+    "selected_nodes": [
+      {
+        "name": "Entrada - Médicos V6",
+        "id": "e456b211-286c-4332-9d5b-d39d2181fa98",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "sessionId"
+              },
+              {
+                "name": "selecao"
+              }
+            ]
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "6a0a8541aa65363f199d4de97af0e1322632f9668dae646073adcc0395f0c9b7"
+      },
+      {
+        "name": "Get Estado - Médicos",
+        "id": "e3a3358e-6b48-4ab8-b231-f903f05822f2",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "get",
+          "propertyName": "stateRaw",
+          "key": "={{ 'ocullare:consulta:' + $('Entrada - Médicos V6').first().json.sessionId }}",
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "943e5fc250281d2e0ef1bb3cbd7d3b3e9dc42f765e0f35ef7f1c12621f15387a"
+      },
+      {
+        "name": "Preparar Médicos V6",
+        "id": "052d5d4d-1f80-42c3-a335-26db041c05bf",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nfunction parseState(raw) {\n  if (!raw) return { versao: 6, etapa: 'inicio' };\n  if (typeof raw === 'object') return raw;\n  try {\n    const obj = JSON.parse(String(raw));\n    return obj && typeof obj === 'object' ? obj : { versao: 6, etapa: 'inicio' };\n  } catch {\n    return { versao: 6, etapa: 'inicio' };\n  }\n}\nfunction norm(v) {\n  return String(v ?? '')\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .trim().toLowerCase();\n}\n\nconst input = $('Entrada - Médicos V6').first().json;\nconst state = parseState($json.stateRaw);\nconst especialidade_id = Number(state?.especialidade?.id ?? 0);\nreturn [{json:{\n  state, selecao:String(input.selecao ?? '').trim(),\n  especialidade_id,\n  validacao_ok:Number.isInteger(especialidade_id) && especialidade_id > 0\n}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "68d23cda66e9e152d2f38cc365497ecbf8a31fad028de2c918bbfad165a656fa"
+      },
+      {
+        "name": "Estado Médico Válido?",
+        "id": "2c4a5e23-9f6d-454a-89bc-2d508c740f11",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "a14de3df-353f-4ac8-a22f-4c2c449e24f9",
+                "leftValue": "={{ $json.validacao_ok }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "7eb1902d94ddd1e925aad11cb524337349ae629b9924b3c7f7dd2e6815879e69"
+      },
+      {
+        "name": "GET - Médicos V6",
+        "id": "34341fe8-dac5-49b2-9c05-80e78db7f62d",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/medicos/?especialidade=' + $json.especialidade_id + '&page_size=100&ordering=nome' }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "fullResponse": true,
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "cc900749843e29ec7ed24d54ad783c08d9c128b4eba9eced8d7f94c7387b316d"
+      },
+      {
+        "name": "Processar Médicos V6",
+        "id": "98269122-a35e-4636-a295-1ec472c51a6d",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nfunction parseState(raw) {\n  if (!raw) return { versao: 6, etapa: 'inicio' };\n  if (typeof raw === 'object') return raw;\n  try {\n    const obj = JSON.parse(String(raw));\n    return obj && typeof obj === 'object' ? obj : { versao: 6, etapa: 'inicio' };\n  } catch {\n    return { versao: 6, etapa: 'inicio' };\n  }\n}\nfunction norm(v) {\n  return String(v ?? '')\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .trim().toLowerCase();\n}\n\nfunction medicoTransferenciaHumana(nome){\n  const n=norm(nome);\n  const livia=n.includes('livia') && n.includes('adnet') && n.includes('done');\n  const afra=n.includes('afra') && n.includes('bernad');\n  return livia || afra;\n}\n\nconst ctx = $('Preparar Médicos V6').first().json;\nconst state = ctx.state;\nconst raw = String(ctx.selecao ?? '').trim();\nconst response = $json;\nconst statusCode = Number(response.statusCode ?? 0);\nconst body = response.body ?? response.data ?? response;\nlet resposta;\n\nif (statusCode < 200 || statusCode >= 300) {\n  resposta = {sucesso:false,status:'erro_api',mensagem:'Não foi possível consultar os médicos.'};\n} else {\n  const lista = Array.isArray(body) ? body : (Array.isArray(body?.results) ? body.results : null);\n  if (!Array.isArray(lista)) {\n    resposta = {sucesso:false,status:'retorno_invalido',mensagem:'A API retornou médicos em formato inesperado.'};\n  } else {\n    const opcoes = lista\n      .filter(x => x && Number(x.id)>0 && String(x.nome ?? '').trim())\n      .map((x,i)=>({opcao:i+1,medico_id:Number(x.id),nome:String(x.nome).trim(),crm:x.crm ?? null}));\n\n    if (raw.toUpperCase() === 'LISTAR') {\n      state.etapa='aguardando_medico';\n      state.ultima_lista={tipo:'medicos',opcoes};\n      resposta={sucesso:true,status:'lista_medicos',total:opcoes.length,opcoes};\n    } else {\n      let sel=null;\n      const n=Number(raw);\n      if(Number.isInteger(n)&&n>=1&&n<=opcoes.length) sel=opcoes[n-1];\n      if(!sel && raw){\n        const alvo=norm(raw);\n        const exatos=opcoes.filter(x=>norm(x.nome)===alvo);\n        if(exatos.length===1) sel=exatos[0];\n      }\n      if(!sel){\n        resposta={sucesso:false,status:'opcao_invalida',mensagem:'O médico informado não corresponde a uma opção válida.',opcoes};\n      }else{\n        state.medico={id:sel.medico_id,nome:sel.nome,crm:sel.crm};\n        state.slots=[];\n        state.slot=null;\n        state.resumo_apresentado=false;\n        state.ultima_lista=null;\n\n        const fluxoEspecial=medicoTransferenciaHumana(sel.nome);\n        state.medico_transferencia_humana=fluxoEspecial;\n\n        if(fluxoEspecial){\n          // Regra especial: nunca consultar agenda automática para essas médicas.\n          state.modalidade=null;\n          state.convenio=null;\n          state.etapa='aguardando_modalidade_transferencia';\n          resposta={\n            sucesso:true,\n            status:'medico_selecionado_transferencia',\n            selecionado:sel,\n            transferencia_humana:true,\n            menu_modalidade:[\n              {opcao:1,valor:'particular',nome:'Particular'},\n              {opcao:2,valor:'convenio',nome:'Convênio'}\n            ],\n            mensagem:'Para este profissional, após definir Particular ou Convênio, o atendimento será encaminhado à equipe humana sem consulta automática de agenda.'\n          };\n        }else{\n          state.medico_transferencia_humana=false;\n          if(state.modalidade==='particular'){\n            state.etapa='pronto_consultar_agenda';\n          }else if(state.modalidade==='convenio' && state?.convenio?.id){\n            state.etapa='pronto_consultar_agenda';\n          }else{\n            state.etapa='aguardando_modalidade';\n          }\n          resposta={sucesso:true,status:'medico_selecionado',selecionado:sel,transferencia_humana:false};\n        }\n      }\n    }\n  }\n}\nreturn [{json:{state,resposta}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "fa01f8e1f752debd8df902bce211d683d17ac4f6f523aedd6e32159ee4ef928a"
+      },
+      {
+        "name": "Erro Estado - Médicos V6",
+        "id": "231ae1a7-dbb2-44eb-a6ba-152043df4aa4",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nconst state=$json.state;\nreturn [{json:{state,resposta:{\n  sucesso:false,status:'estado_invalido',\n  mensagem:'Selecione uma especialidade válida antes de consultar médicos.'\n}}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "0d4be1f1dde934b4d2009033c20fba0ccf44d62b7022d5e07ecc428e6ea71f43"
+      },
+      {
+        "name": "Salvar Estado - Médicos",
+        "id": "b69f9e37-5099-4f66-b100-37e6c2d13c8d",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "set",
+          "key": "={{ 'ocullare:consulta:' + $('Entrada - Médicos V6').first().json.sessionId }}",
+          "value": "={{ JSON.stringify($json.state) }}"
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "70b3ca1517d387cb29f471d111cca87f33e1902a74baf6ad79aeb96fdf4ade45"
+      },
+      {
+        "name": "Retorno - Médicos V6",
+        "id": "568252e4-4565-49df-b5e6-e8a95b9eee96",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nlet resposta;\ntry { resposta = $('Processar Médicos V6').first().json.resposta; } catch {}\nif (!resposta) { try { resposta = $('Erro Estado - Médicos V6').first().json.resposta; } catch {} }\nreturn [{json:resposta ?? {sucesso:false,status:'erro_interno',mensagem:'Não foi possível concluir a consulta de médicos.'}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "d77dea4a665ecb2df706e883fc61d2ff8cfbddc1a3227848781d1dae1d113cbf"
+      }
+    ],
+    "old_edges": [
+      {
+        "source": "Entrada - Médicos V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Get Estado - Médicos",
+        "input": 0
+      },
+      {
+        "source": "Get Estado - Médicos",
+        "kind": "main",
+        "output": 0,
+        "target": "Preparar Médicos V6",
+        "input": 0
+      },
+      {
+        "source": "Preparar Médicos V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Estado Médico Válido?",
+        "input": 0
+      },
+      {
+        "source": "Estado Médico Válido?",
+        "kind": "main",
+        "output": 0,
+        "target": "GET - Médicos V6",
+        "input": 0
+      },
+      {
+        "source": "Estado Médico Válido?",
+        "kind": "main",
+        "output": 1,
+        "target": "Erro Estado - Médicos V6",
+        "input": 0
+      },
+      {
+        "source": "GET - Médicos V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Processar Médicos V6",
+        "input": 0
+      },
+      {
+        "source": "Processar Médicos V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Médicos",
+        "input": 0
+      },
+      {
+        "source": "Erro Estado - Médicos V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Médicos",
+        "input": 0
+      },
+      {
+        "source": "Salvar Estado - Médicos",
+        "kind": "main",
+        "output": 0,
+        "target": "Retorno - Médicos V6",
+        "input": 0
+      }
+    ],
+    "selected_edges": [
+      {
+        "source": "Entrada - Médicos V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Get Estado - Médicos",
+        "input": 0
+      },
+      {
+        "source": "Get Estado - Médicos",
+        "kind": "main",
+        "output": 0,
+        "target": "Preparar Médicos V6",
+        "input": 0
+      },
+      {
+        "source": "Preparar Médicos V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Estado Médico Válido?",
+        "input": 0
+      },
+      {
+        "source": "Estado Médico Válido?",
+        "kind": "main",
+        "output": 0,
+        "target": "GET - Médicos V6",
+        "input": 0
+      },
+      {
+        "source": "Estado Médico Válido?",
+        "kind": "main",
+        "output": 1,
+        "target": "Erro Estado - Médicos V6",
+        "input": 0
+      },
+      {
+        "source": "GET - Médicos V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Processar Médicos V6",
+        "input": 0
+      },
+      {
+        "source": "Processar Médicos V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Médicos",
+        "input": 0
+      },
+      {
+        "source": "Erro Estado - Médicos V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Médicos",
+        "input": 0
+      },
+      {
+        "source": "Salvar Estado - Médicos",
+        "kind": "main",
+        "output": 0,
+        "target": "Retorno - Médicos V6",
+        "input": 0
+      }
+    ]
+  },
+  {
+    "old": "f7OJhXVIRBONVhkW",
+    "selected": "D4QsfsMSUgPaVWx0",
+    "old_file": "workflows\\Ocullare\\tools_consulta\\consultar_agenda_disponivel_V6_2_1_ESTADO_f7OJhXVIRBONVhkW.json",
+    "selected_file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_agenda_disponivel_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_FILTRO_HORARIO_D4QsfsMSUgPaVWx0.json",
+    "old_nodes": [
+      {
+        "name": "Entrada - Agenda V6",
+        "id": "f2fff0eb-7a54-4d5d-94d0-0775059f5b03",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "sessionId"
+              },
+              {
+                "name": "dtinicio_disponiveis"
+              },
+              {
+                "name": "dtfim_disponiveis"
+              }
+            ]
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "09e3d439c716a1315bd1db6ca33339d0a7a7a7de8668b0a20b2c074ffb782949"
+      },
+      {
+        "name": "Get Estado - Agenda",
+        "id": "8cdf207b-ffa6-4aea-b4f1-7dfeece2d065",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "get",
+          "propertyName": "stateRaw",
+          "key": "={{ 'ocullare:consulta:' + $('Entrada - Agenda V6').first().json.sessionId }}",
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "6d97a55859554c0385ae8deb0a11bc47b8ef91600fb88d93b34b810645e6f481"
+      },
+      {
+        "name": "Preparar Agenda V6",
+        "id": "a786271b-30e9-48df-8b40-79f27325727c",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nfunction parseState(raw) {\n  if (!raw) return { versao: 6, etapa: 'inicio' };\n  if (typeof raw === 'object') return raw;\n  try {\n    const obj = JSON.parse(String(raw));\n    return obj && typeof obj === 'object' ? obj : { versao: 6, etapa: 'inicio' };\n  } catch {\n    return { versao: 6, etapa: 'inicio' };\n  }\n}\nfunction norm(v) {\n  return String(v ?? '')\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .trim().toLowerCase();\n}\n\nconst input=$('Entrada - Agenda V6').first().json;\nconst state=parseState($json.stateRaw);\nconst erros=[];\n\nfunction hojeManaus(){\n  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());\n  const m={}; for(const p of parts)m[p.type]=p.value;\n  return `${m.year}-${m.month}-${m.day}`;\n}\nfunction iso(v){\n  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;\n  const [y,m,d]=v.split('-').map(Number);\n  const dt=new Date(Date.UTC(y,m-1,d));\n  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d;\n}\nfunction dias(a,b){return Math.floor((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);}\n\nlet inicio=String(input.dtinicio_disponiveis??'').trim();\nlet fim=String(input.dtfim_disponiveis??'').trim();\nconst hoje=hojeManaus();\n\nif(!state?.especialidade?.id) erros.push('especialidade não selecionada');\nif(!state?.medico?.id) erros.push('médico não selecionado');\nif(!['particular','convenio'].includes(state.modalidade)) erros.push('modalidade não definida');\nif(state.modalidade==='convenio'&&!state?.convenio?.id) erros.push('convênio não selecionado');\n\nif(!iso(inicio)) erros.push('data inicial inválida');\nif(!iso(fim)) erros.push('data final inválida');\nif(iso(inicio)&&iso(fim)){\n  if(fim<hoje) erros.push('período totalmente passado');\n  if(inicio<hoje) inicio=hoje;\n  if(fim<inicio) erros.push('data final anterior à inicial');\n  if(dias(inicio,fim)>30) erros.push('intervalo maior que 31 dias');\n}\n\nreturn [{json:{\n  state,inicio,fim,\n  especialidade_id:Number(state?.especialidade?.id??0),\n  medico_id:Number(state?.medico?.id??0),\n  validacao_ok:erros.length===0,\n  erros\n}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "d6453503e032f1535c38d7bfa1e7c3eab3818baef0ae059efaffd305ea252fe2"
+      },
+      {
+        "name": "Estado Agenda Válido?",
+        "id": "5abae897-a81d-49be-a6e8-45fdad2be2a2",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "ad2fdc2a-0c4e-4710-a645-f35598d9f5d4",
+                "leftValue": "={{ $json.validacao_ok }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "10462fa3d0b9b53485b345e743d29c763a5d7685f8d769eb4f40c4be551a7c32"
+      },
+      {
+        "name": "GET - Slots V6",
+        "id": "d491590c-a847-4181-9fad-897aad39f1ad",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/agenda/slots/disponiveis/?inicio=' + $json.inicio + '&fim=' + $json.fim + '&especialidade=' + $json.especialidade_id + '&medico=' + $json.medico_id }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "fullResponse": true,
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "0fc5c1ec06fa2e19162d905543211d1e2052a1ba7022120102e45c78bcafb883"
+      },
+      {
+        "name": "Processar Agenda V6.2",
+        "id": "471b69f6-2191-4e12-be78-ecddec17fe90",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nfunction parseState(raw) {\n  if (!raw) return { versao: 6.2, etapa: 'inicio' };\n  if (typeof raw === 'object') return raw;\n  try {\n    const obj = JSON.parse(String(raw));\n    return obj && typeof obj === 'object' ? obj : { versao: 6.2, etapa: 'inicio' };\n  } catch {\n    return { versao: 6.2, etapa: 'inicio' };\n  }\n}\n\nconst ctx=$('Preparar Agenda V6').first().json;\nconst state=ctx.state;\nstate.versao=6.2;\n\nconst response=$json;\nconst statusCode=Number(response.statusCode??0);\nconst body=response.body??response.data??response;\nlet resposta;\n\nif(statusCode<200||statusCode>=300){\n  resposta={\n    sucesso:false,\n    status:'erro_api',\n    mensagem:'Não foi possível consultar a agenda.',\n    status_code:statusCode||null,\n    detalhes:body\n  };\n}else if(!Array.isArray(body)){\n  resposta={\n    sucesso:false,\n    status:'retorno_invalido',\n    mensagem:'A agenda retornou formato inesperado.',\n    detalhes:body\n  };\n}else{\n  const especialidadeSelecionadaId=Number(state?.especialidade?.id??0);\n\n  let descartadosIncompativeis=0;\n\n  const slots=body\n    .filter(x=>x&&Number(x.id)>0&&x.data&&x.hora)\n    .map(x=>{\n      const especialidadeBase = x.especialidade && Number(x.especialidade.id)>0\n        ? {\n            id:Number(x.especialidade.id),\n            nome:String(x.especialidade.nome??'').trim()||null\n          }\n        : null;\n\n      let permitidas = Array.isArray(x.especialidades_permitidas)\n        ? x.especialidades_permitidas\n            .filter(e=>e&&Number(e.id)>0)\n            .map(e=>({\n              id:Number(e.id),\n              nome:String(e.nome??'').trim()||null\n            }))\n        : [];\n\n      // Fallback defensivo para respostas antigas/compatíveis.\n      if(permitidas.length===0 && especialidadeBase){\n        permitidas=[especialidadeBase];\n      }\n\n      const especialidadePermitida=permitidas.find(\n        e=>Number(e.id)===especialidadeSelecionadaId\n      ) ?? null;\n\n      if(!especialidadePermitida){\n        descartadosIncompativeis++;\n        return null;\n      }\n\n      return {\n        slot_id:Number(x.id),\n        data:x.data,\n        hora:x.hora,\n        data_atendimento:x.data_atendimento??null,\n\n        medico:{\n          id:Number(x.medico?.id??ctx.medico_id),\n          nome:x.medico?.nome??state.medico?.nome??null,\n          crm:x.medico?.crm??null\n        },\n\n        especialidade_base:especialidadeBase,\n        especialidades_permitidas:permitidas,\n\n        // A especialidade do agendamento é a escolhida pelo paciente,\n        // desde que esteja na lista permitida do slot.\n        especialidade_agendamento:{\n          id:especialidadeSelecionadaId,\n          nome:especialidadePermitida.nome ?? state.especialidade?.nome ?? null\n        }\n      };\n    })\n    .filter(Boolean)\n    .sort((a,b)=>String(a.data_atendimento??`${a.data}T${a.hora}`).localeCompare(\n      String(b.data_atendimento??`${b.data}T${b.hora}`)\n    ))\n    .map((x,i)=>({\n      opcao:i+1,\n      ...x\n    }));\n\n  state.slots=slots;\n  state.slot=null;\n  state.periodo={inicio:ctx.inicio,fim:ctx.fim};\n  state.resumo_apresentado=false;\n  state.etapa='aguardando_slot';\n  state.ultima_lista={tipo:'slots',opcoes:slots};\n\n  resposta=slots.length\n    ? {\n        sucesso:true,\n        status:'slots_encontrados',\n        total:slots.length,\n        slots,\n        diagnostico:{\n          slots_api:body.length,\n          slots_descartados_especialidade_incompativel:descartadosIncompativeis\n        }\n      }\n    : {\n        sucesso:true,\n        status:'sem_disponibilidade',\n        total:0,\n        slots:[],\n        mensagem:'Nenhum horário disponível no período informado para a especialidade selecionada.',\n        diagnostico:{\n          slots_api:body.length,\n          slots_descartados_especialidade_incompativel:descartadosIncompativeis\n        }\n      };\n}\n\nreturn [{json:{state,resposta}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "57b6263bb56036f8edb80f5d5677625ff9f411fe81e286a0c76c0a766883b911"
+      },
+      {
+        "name": "Erro Estado - Agenda V6",
+        "id": "729bf27a-b5c7-4909-98a3-71b7a6ab5d0c",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nreturn [{json:{\n  state:$json.state,\n  resposta:{sucesso:false,status:'estado_invalido',mensagem:'Não foi possível consultar a agenda porque uma etapa anterior está incompleta.',erros:$json.erros}\n}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "b81920f3c5b9ccedda47093c4e1661626311ca8b88d8628c6146cad5047e6bdc"
+      },
+      {
+        "name": "Salvar Estado - Agenda",
+        "id": "a8cff2fd-b923-48d1-82d0-ad416ea329e6",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "set",
+          "key": "={{ 'ocullare:consulta:' + $('Entrada - Agenda V6').first().json.sessionId }}",
+          "value": "={{ JSON.stringify($json.state) }}"
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "377cd5e1a65e9160a72e047ddb64db3dbad26e87b20430d76c6df192dbc1f5c0"
+      },
+      {
+        "name": "Retorno - Agenda V6",
+        "id": "e2ecc8d8-63ed-4582-a6de-f2eef7166def",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nlet resposta;\ntry{resposta=$('Processar Agenda V6.2').first().json.resposta}catch{}\nif(!resposta){try{resposta=$('Erro Estado - Agenda V6').first().json.resposta}catch{}}\nreturn [{json:resposta??{sucesso:false,status:'erro_interno'}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "d1a0051b83076470dc7b6ea791b326b5fe9e1a80bf2beb6477c4877e2f333bd9"
+      }
+    ],
+    "selected_nodes": [
+      {
+        "name": "Entrada - Agenda V6",
+        "id": "08d0847e-8a8a-4756-937b-382696b4d67a",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "sessionId"
+              },
+              {
+                "name": "dtinicio_disponiveis"
+              },
+              {
+                "name": "dtfim_disponiveis"
+              }
+            ]
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "09e3d439c716a1315bd1db6ca33339d0a7a7a7de8668b0a20b2c074ffb782949"
+      },
+      {
+        "name": "Get Estado - Agenda",
+        "id": "7cd4df7f-db18-42a8-86bd-739a43d5b813",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "get",
+          "propertyName": "stateRaw",
+          "key": "={{ 'ocullare:consulta:' + $('Entrada - Agenda V6').first().json.sessionId }}",
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "6d97a55859554c0385ae8deb0a11bc47b8ef91600fb88d93b34b810645e6f481"
+      },
+      {
+        "name": "Preparar Agenda V6",
+        "id": "f4516a99-d866-4e89-a46a-32233589bdf7",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nfunction parseState(raw) {\n  if (!raw) return { versao: 6, etapa: 'inicio' };\n  if (typeof raw === 'object') return raw;\n  try {\n    const obj = JSON.parse(String(raw));\n    return obj && typeof obj === 'object' ? obj : { versao: 6, etapa: 'inicio' };\n  } catch {\n    return { versao: 6, etapa: 'inicio' };\n  }\n}\nfunction norm(v) {\n  return String(v ?? '')\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .trim().toLowerCase();\n}\n\nconst input=$('Entrada - Agenda V6').first().json;\nconst state=parseState($json.stateRaw);\nconst erros=[];\n\n// Bloqueio determinístico: estas médicas nunca entram na agenda automática.\nif(state.medico_transferencia_humana===true){\n  erros.push('agenda bloqueada: profissional com transferência humana obrigatória');\n}\n\nfunction hojeManaus(){\n  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());\n  const m={}; for(const p of parts)m[p.type]=p.value;\n  return `${m.year}-${m.month}-${m.day}`;\n}\nfunction iso(v){\n  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;\n  const [y,m,d]=v.split('-').map(Number);\n  const dt=new Date(Date.UTC(y,m-1,d));\n  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d;\n}\nfunction dias(a,b){return Math.floor((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);}\n\nlet inicio=String(input.dtinicio_disponiveis??'').trim();\nlet fim=String(input.dtfim_disponiveis??'').trim();\nconst hoje=hojeManaus();\n\nif(!state?.especialidade?.id) erros.push('especialidade não selecionada');\nif(!state?.medico?.id) erros.push('médico não selecionado');\nif(!['particular','convenio'].includes(state.modalidade)) erros.push('modalidade não definida');\nif(state.modalidade==='convenio'&&!state?.convenio?.id) erros.push('convênio não selecionado');\n\nif(!iso(inicio)) erros.push('data inicial inválida');\nif(!iso(fim)) erros.push('data final inválida');\nif(iso(inicio)&&iso(fim)){\n  if(fim<hoje) erros.push('período totalmente passado');\n  if(inicio<hoje) inicio=hoje;\n  if(fim<inicio) erros.push('data final anterior à inicial');\n  if(dias(inicio,fim)>30) erros.push('intervalo maior que 31 dias');\n}\n\nreturn [{json:{\n  state,inicio,fim,\n  especialidade_id:Number(state?.especialidade?.id??0),\n  medico_id:Number(state?.medico?.id??0),\n  validacao_ok:erros.length===0,\n  erros\n}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "ed560582d43a02640650ca99fea57de10a3a2e06af5f7ba84ef92053498e5469"
+      },
+      {
+        "name": "Estado Agenda Válido?",
+        "id": "76480d1c-921b-49ae-9b4b-345d42b73373",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "ad2fdc2a-0c4e-4710-a645-f35598d9f5d4",
+                "leftValue": "={{ $json.validacao_ok }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "10462fa3d0b9b53485b345e743d29c763a5d7685f8d769eb4f40c4be551a7c32"
+      },
+      {
+        "name": "GET - Slots V6",
+        "id": "d088c9d8-d1f3-4bcb-bce7-f6c4b91c2446",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/agenda/slots/disponiveis/?inicio=' + $json.inicio + '&fim=' + $json.fim + '&especialidade=' + $json.especialidade_id + '&medico=' + $json.medico_id }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "fullResponse": true,
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "0fc5c1ec06fa2e19162d905543211d1e2052a1ba7022120102e45c78bcafb883"
+      },
+      {
+        "name": "Erro Estado - Agenda V6",
+        "id": "b41fb4f0-308f-49d2-85fb-144fdbe5ec07",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "const erros=Array.isArray($json.erros)?$json.erros:[];\nconst especial=erros.some(e=>String(e).includes('transferência humana obrigatória'));\nreturn [{json:{\n  state:$json.state,\n  resposta:especial\n    ? {\n        sucesso:false,\n        status:'agenda_bloqueada_transferencia_humana',\n        transferencia_humana:true,\n        mensagem:'Este profissional é atendido pela equipe humana. Não consulte nem apresente datas ou horários.',\n        acao_recomendada:'preparar_resumo_e_transferir'\n      }\n    : {sucesso:false,status:'estado_invalido',mensagem:'Não foi possível consultar a agenda porque uma etapa anterior está incompleta.',erros}\n}}];"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "8d8e7e748ed0719c6a64349b375375883f251953e4ab784d9a93435db5434f1f"
+      },
+      {
+        "name": "Salvar Estado - Agenda",
+        "id": "591b5bff-4317-4f79-8115-a526ce0a1797",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "set",
+          "key": "={{ 'ocullare:consulta:' + $('Entrada - Agenda V6').first().json.sessionId }}",
+          "value": "={{ JSON.stringify($json.state) }}"
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "377cd5e1a65e9160a72e047ddb64db3dbad26e87b20430d76c6df192dbc1f5c0"
+      },
+      {
+        "name": "Retorno - Agenda V6",
+        "id": "141ea33e-7518-46fb-b242-5377db56f822",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nlet resposta;\ntry{resposta=$('Processar Agenda V6.3 - Filtro Horário').first().json.resposta}catch{}\nif(!resposta){try{resposta=$('Erro Estado - Agenda V6').first().json.resposta}catch{}}\nreturn [{json:resposta??{sucesso:false,status:'erro_interno'}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "2d747b865cafbc04003c54e522eb23e96086519060978b9aa79892215c79c61f"
+      },
+      {
+        "name": "Processar Agenda V6.3 - Filtro Horário",
+        "id": "cd2538fe-6860-4dbd-a941-5460ffa9a336",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "function parseState(raw) {\n  if (!raw) return { versao: 6.3, etapa: 'inicio' };\n  if (typeof raw === 'object') return raw;\n\n  try {\n    const obj = JSON.parse(String(raw));\n    return obj && typeof obj === 'object'\n      ? obj\n      : { versao: 6.3, etapa: 'inicio' };\n  } catch {\n    return { versao: 6.3, etapa: 'inicio' };\n  }\n}\n\n// Margem mínima entre o horário atual e o slot apresentado.\n// Ex.: agora 10:15 -> primeiro slot permitido a partir de 10:30.\nconst MARGEM_MINUTOS = 15;\n\nfunction partesManaus() {\n  const parts = new Intl.DateTimeFormat('en-US', {\n    timeZone: 'America/Manaus',\n    year: 'numeric',\n    month: '2-digit',\n    day: '2-digit',\n    hour: '2-digit',\n    minute: '2-digit',\n    second: '2-digit',\n    hourCycle: 'h23'\n  }).formatToParts(new Date());\n\n  const p = {};\n  for (const item of parts) {\n    p[item.type] = item.value;\n  }\n\n  return {\n    year: Number(p.year),\n    month: Number(p.month),\n    day: Number(p.day),\n    hour: Number(p.hour),\n    minute: Number(p.minute),\n    second: Number(p.second)\n  };\n}\n\n// Usa UTC apenas como \"calendário neutro\" para somar minutos\n// aos componentes já convertidos para America/Manaus.\nfunction limiteLocalManaus(minutos) {\n  const p = partesManaus();\n\n  const dt = new Date(Date.UTC(\n    p.year,\n    p.month - 1,\n    p.day,\n    p.hour,\n    p.minute + minutos,\n    0\n  ));\n\n  return dt.toISOString().slice(0, 16); // YYYY-MM-DDTHH:MM\n}\n\nfunction normalizarHora(v) {\n  const s = String(v ?? '').trim();\n\n  const m = s.match(/^(\\d{2}):(\\d{2})/);\n  if (!m) return null;\n\n  const h = Number(m[1]);\n  const min = Number(m[2]);\n\n  if (\n    !Number.isInteger(h) ||\n    !Number.isInteger(min) ||\n    h < 0 || h > 23 ||\n    min < 0 || min > 59\n  ) {\n    return null;\n  }\n\n  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;\n}\n\nfunction momentoSlot(data, hora) {\n  const d = String(data ?? '').trim();\n  const h = normalizarHora(hora);\n\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(d) || !h) {\n    return null;\n  }\n\n  return `${d}T${h}`;\n}\n\nconst ctx = $('Preparar Agenda V6').first().json;\nconst state = ctx.state;\nstate.versao = 6.3;\n\nconst response = $json;\nconst statusCode = Number(response.statusCode ?? 0);\nconst body = response.body ?? response.data ?? response;\n\nlet resposta;\n\nif (statusCode < 200 || statusCode >= 300) {\n  resposta = {\n    sucesso: false,\n    status: 'erro_api',\n    mensagem: 'Não foi possível consultar a agenda.',\n    status_code: statusCode || null,\n    detalhes: body\n  };\n\n} else if (!Array.isArray(body)) {\n  resposta = {\n    sucesso: false,\n    status: 'retorno_invalido',\n    mensagem: 'A agenda retornou formato inesperado.',\n    detalhes: body\n  };\n\n} else {\n  const especialidadeSelecionadaId = Number(\n    state?.especialidade?.id ?? 0\n  );\n\n  const limiteHorario = limiteLocalManaus(MARGEM_MINUTOS);\n\n  let descartadosIncompativeis = 0;\n  let descartadosHorarioPassado = 0;\n  let descartadosFormatoHorario = 0;\n\n  const slots = body\n    .filter(x => x && Number(x.id) > 0 && x.data && x.hora)\n\n    // Gate físico temporal:\n    // o agente nunca recebe slot vencido ou muito próximo.\n    .filter(x => {\n      const momento = momentoSlot(x.data, x.hora);\n\n      if (!momento) {\n        descartadosFormatoHorario++;\n        return false;\n      }\n\n      if (momento < limiteHorario) {\n        descartadosHorarioPassado++;\n        return false;\n      }\n\n      return true;\n    })\n\n    .map(x => {\n      const especialidadeBase =\n        x.especialidade && Number(x.especialidade.id) > 0\n          ? {\n              id: Number(x.especialidade.id),\n              nome: String(x.especialidade.nome ?? '').trim() || null\n            }\n          : null;\n\n      let permitidas = Array.isArray(x.especialidades_permitidas)\n        ? x.especialidades_permitidas\n            .filter(e => e && Number(e.id) > 0)\n            .map(e => ({\n              id: Number(e.id),\n              nome: String(e.nome ?? '').trim() || null\n            }))\n        : [];\n\n      // Fallback defensivo para respostas antigas/compatíveis.\n      if (permitidas.length === 0 && especialidadeBase) {\n        permitidas = [especialidadeBase];\n      }\n\n      const especialidadePermitida =\n        permitidas.find(\n          e => Number(e.id) === especialidadeSelecionadaId\n        ) ?? null;\n\n      if (!especialidadePermitida) {\n        descartadosIncompativeis++;\n        return null;\n      }\n\n      return {\n        slot_id: Number(x.id),\n        data: x.data,\n        hora: normalizarHora(x.hora) ?? x.hora,\n        data_atendimento: x.data_atendimento ?? null,\n\n        medico: {\n          id: Number(x.medico?.id ?? ctx.medico_id),\n          nome: x.medico?.nome ?? state.medico?.nome ?? null,\n          crm: x.medico?.crm ?? null\n        },\n\n        especialidade_base: especialidadeBase,\n        especialidades_permitidas: permitidas,\n\n        especialidade_agendamento: {\n          id: especialidadeSelecionadaId,\n          nome:\n            especialidadePermitida.nome ??\n            state.especialidade?.nome ??\n            null\n        }\n      };\n    })\n\n    .filter(Boolean)\n\n    .sort((a, b) => {\n      const ma = momentoSlot(a.data, a.hora) ?? '';\n      const mb = momentoSlot(b.data, b.hora) ?? '';\n      return ma.localeCompare(mb);\n    })\n\n    .map((x, i) => ({\n      opcao: i + 1,\n      ...x\n    }));\n\n  state.slots = slots;\n  state.slot = null;\n  state.periodo = {\n    inicio: ctx.inicio,\n    fim: ctx.fim\n  };\n  state.resumo_apresentado = false;\n  state.etapa = 'aguardando_slot';\n  state.ultima_lista = {\n    tipo: 'slots',\n    opcoes: slots\n  };\n\n  resposta = slots.length\n    ? {\n        sucesso: true,\n        status: 'slots_encontrados',\n        total: slots.length,\n        slots,\n\n        // Informações internas para diagnóstico.\n        // Não devem ser exibidas ao paciente.\n        diagnostico: {\n          slots_api: body.length,\n          slots_descartados_horario_passado:\n            descartadosHorarioPassado,\n          slots_descartados_formato_horario:\n            descartadosFormatoHorario,\n          slots_descartados_especialidade_incompativel:\n            descartadosIncompativeis,\n          timezone: 'America/Manaus',\n          margem_minutos: MARGEM_MINUTOS,\n          limite_minimo_local: limiteHorario\n        }\n      }\n    : {\n        sucesso: true,\n        status: 'sem_disponibilidade',\n        total: 0,\n        slots: [],\n        mensagem:\n          'Nenhum horário futuro disponível no período informado para a especialidade selecionada.',\n\n        diagnostico: {\n          slots_api: body.length,\n          slots_descartados_horario_passado:\n            descartadosHorarioPassado,\n          slots_descartados_formato_horario:\n            descartadosFormatoHorario,\n          slots_descartados_especialidade_incompativel:\n            descartadosIncompativeis,\n          timezone: 'America/Manaus',\n          margem_minutos: MARGEM_MINUTOS,\n          limite_minimo_local: limiteHorario\n        }\n      };\n}\n\nreturn [{\n  json: {\n    state,\n    resposta\n  }\n}];"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "97717dcb087f1d279868ba983deadabd3ba6a771dab96014d3d33fdbde73728a"
+      }
+    ],
+    "old_edges": [
+      {
+        "source": "Entrada - Agenda V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Get Estado - Agenda",
+        "input": 0
+      },
+      {
+        "source": "Get Estado - Agenda",
+        "kind": "main",
+        "output": 0,
+        "target": "Preparar Agenda V6",
+        "input": 0
+      },
+      {
+        "source": "Preparar Agenda V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Estado Agenda Válido?",
+        "input": 0
+      },
+      {
+        "source": "Estado Agenda Válido?",
+        "kind": "main",
+        "output": 0,
+        "target": "GET - Slots V6",
+        "input": 0
+      },
+      {
+        "source": "Estado Agenda Válido?",
+        "kind": "main",
+        "output": 1,
+        "target": "Erro Estado - Agenda V6",
+        "input": 0
+      },
+      {
+        "source": "GET - Slots V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Processar Agenda V6.2",
+        "input": 0
+      },
+      {
+        "source": "Erro Estado - Agenda V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Agenda",
+        "input": 0
+      },
+      {
+        "source": "Salvar Estado - Agenda",
+        "kind": "main",
+        "output": 0,
+        "target": "Retorno - Agenda V6",
+        "input": 0
+      },
+      {
+        "source": "Processar Agenda V6.2",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Agenda",
+        "input": 0
+      }
+    ],
+    "selected_edges": [
+      {
+        "source": "Entrada - Agenda V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Get Estado - Agenda",
+        "input": 0
+      },
+      {
+        "source": "Get Estado - Agenda",
+        "kind": "main",
+        "output": 0,
+        "target": "Preparar Agenda V6",
+        "input": 0
+      },
+      {
+        "source": "Preparar Agenda V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Estado Agenda Válido?",
+        "input": 0
+      },
+      {
+        "source": "Estado Agenda Válido?",
+        "kind": "main",
+        "output": 0,
+        "target": "GET - Slots V6",
+        "input": 0
+      },
+      {
+        "source": "Estado Agenda Válido?",
+        "kind": "main",
+        "output": 1,
+        "target": "Erro Estado - Agenda V6",
+        "input": 0
+      },
+      {
+        "source": "GET - Slots V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Processar Agenda V6.3 - Filtro Horário",
+        "input": 0
+      },
+      {
+        "source": "Erro Estado - Agenda V6",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Agenda",
+        "input": 0
+      },
+      {
+        "source": "Salvar Estado - Agenda",
+        "kind": "main",
+        "output": 0,
+        "target": "Retorno - Agenda V6",
+        "input": 0
+      },
+      {
+        "source": "Processar Agenda V6.3 - Filtro Horário",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Agenda",
+        "input": 0
+      }
+    ]
+  },
+  {
+    "old": "dS2DshBoVQbmKVje",
+    "selected": "0KgilJgC81kUVFUU",
+    "old_file": "workflows\\Ocullare\\tools_exame\\cadastrar_paciente_exame_EX_V1_3_dS2DshBoVQbmKVje.json",
+    "selected_file": "workflows\\Ocullare\\tools_exame\\validar_cadastrar_paciente_exame_EX_V1_5_0KgilJgC81kUVFUU.json",
+    "old_nodes": [
+      {
+        "name": "Entrada - Cadastro Paciente Exame EX1.2",
+        "id": "7e07e020-354c-4ca9-ac2a-f48fa8d0988b",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "sessionId"
+              },
+              {
+                "name": "nome"
+              },
+              {
+                "name": "telefone_atendimento"
+              }
+            ]
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "1e9a5fd60ffdacff528fdc3e2b254afc8222602a5402800d01edc714648cdbb2"
+      },
+      {
+        "name": "Get Estado - Cadastro Paciente Exame EX1.2",
+        "id": "f87b7b20-477d-46d0-b3dc-b9184129be24",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "get",
+          "propertyName": "stateRaw",
+          "key": "={{ 'ocullare:exames:' + $('Entrada - Cadastro Paciente Exame EX1.2').first().json.sessionId }}",
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "51c3902d2d85eccf9df9b2dfd34ef21cfdc0fddc3cff4c177af88ca9c780342e"
+      },
+      {
+        "name": "Preparar Cadastro Paciente Exame EX1.2",
+        "id": "04907f42-0a15-4b17-b0ee-a4ef71764ea8",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nfunction parseState(raw){\n  if(!raw) return {\n    versao:'EX1.3',\n    ativo:true,\n    iniciado_explicitamente:true,\n    etapa:'inicio_exames',\n    exames:[]\n  };\n  if(typeof raw==='object') return raw;\n  try{\n    const x=JSON.parse(String(raw));\n    return x&&typeof x==='object'\n      ? x\n      : {\n          versao:'EX1.3',\n          ativo:true,\n          iniciado_explicitamente:true,\n          etapa:'inicio_exames',\n          exames:[]\n        };\n  }catch{\n    return {\n      versao:'EX1.3',\n      ativo:true,\n      iniciado_explicitamente:true,\n      etapa:'inicio_exames',\n      exames:[]\n    };\n  }\n}\n\nfunction norm(v){\n  return String(v??'')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g,'')\n    .trim()\n    .toLowerCase();\n}\n\nfunction hojeManaus(){\n  const parts=new Intl.DateTimeFormat('en-US',{\n    timeZone:'America/Manaus',\n    year:'numeric',\n    month:'2-digit',\n    day:'2-digit'\n  }).formatToParts(new Date());\n\n  const x={};\n  for(const p of parts)x[p.type]=p.value;\n  return `${x.year}-${x.month}-${x.day}`;\n}\n\nfunction normalizarData(v){\n  v=String(v??'').trim();\n\n  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v)){\n    return v;\n  }\n\n  const m=v.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);\n  if(m){\n    return `${m[3]}-${m[2]}-${m[1]}`;\n  }\n\n  return v;\n}\n\nfunction dataValida(v){\n  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(v??''))){\n    return false;\n  }\n\n  const [y,m,d]=v.split('-').map(Number);\n  const dt=new Date(Date.UTC(y,m-1,d));\n\n  return (\n    dt.getUTCFullYear()===y &&\n    dt.getUTCMonth()===m-1 &&\n    dt.getUTCDate()===d\n  );\n}\n\nfunction dataBr(v){\n  const m=String(v??'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);\n  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v??'');\n}\n\nfunction telefoneLocal(v){\n  let t=String(v??'').replace(/\\D/g,'');\n  if(t.startsWith('55')&&(t.length===12||t.length===13)){\n    t=t.slice(2);\n  }\n  return [10,11].includes(t.length) ? t : null;\n}\n\nfunction resumoMinimo(state){\n  const cpf=String(\n    state?.paciente?.cpf ??\n    state?.cpf ??\n    ''\n  ).replace(/\\D/g,'');\n\n  return {\n    paciente:state?.paciente?.nome??'',\n    cpf_mascarado:cpf.length===11\n      ? `XXX.XXX.XXX-${cpf.slice(-2)}`\n      : 'CPF cadastrado',\n    exames:(state.exames??[]).map(x=>x.nome),\n    modalidade:state.modalidade==='convenio'\n      ? 'Convênio'\n      : 'Particular',\n    convenio:state.modalidade==='convenio'\n      ? (state?.convenio?.nome??null)\n      : null,\n    data_preferencial:state?.preferencias?.data_preferencial??null,\n    pedido_medico:state.pedido_medico===true\n      ? 'Sim'\n      : state.pedido_medico===false\n        ? 'Não'\n        : 'Não informado'\n  };\n}\n\nconst input=$('Entrada - Cadastro Paciente Exame EX1.2').first().json;\nconst state=parseState($json.stateRaw);\nstate.versao='EX1.3';\n\nconst nome=String(input.nome??'').trim();\nconst cpf=String(state.cpf??'').replace(/\\D/g,'');\nconst telefone=telefoneLocal(input.telefone_atendimento);\n\nconst erros=[];\n\nif(nome.length<3){\n  erros.push('nome inválido');\n}\n\nif(!/^\\d{11}$/.test(cpf)){\n  erros.push('CPF previamente consultado ausente');\n}\n\nif(!Array.isArray(state.exames)||!state.exames.length){\n  erros.push('exames ausentes');\n}\n\nif(!state?.preferencias?.data_preferencial){\n  erros.push('data preferencial ausente');\n}\n\nif(!['particular','convenio'].includes(state.modalidade)){\n  erros.push('modalidade ausente');\n}\n\nif(\n  state.modalidade==='convenio' &&\n  !state?.convenio?.id\n){\n  erros.push('convênio ausente');\n}\n\nconst payload={\n  nome,\n  cpf,\n  convenio:state.modalidade==='convenio'\n    ? Number(state.convenio.id)\n    : null\n};\n\n// Telefone é opcional pela API.\n// Se o número do próprio atendimento for válido, reaproveitamos sem perguntar.\nif(telefone){\n  payload.telefone=telefone;\n}\n\nreturn [{\n  json:{\n    state,\n    nome,\n    cpf,\n    telefone,\n    payload,\n    validacao_ok:erros.length===0,\n    erros\n  }\n}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "30988e2a2459b176f8e480dae9a10c09db7867e6d2ea8866c93e856748c405b0"
+      },
+      {
+        "name": "Cadastro Paciente Exame Mínimo Válido?",
+        "id": "866500cf-e344-4e46-813e-883a028c84ee",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "41de3af6-063f-4df4-a406-52e159ce1c72",
+                "leftValue": "={{ $json.validacao_ok }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "701377090e617ca0dc8e6da8fedfc13a522bfa63aa9906c63d9d9063beb3470b"
+      },
+      {
+        "name": "POST - Cadastrar Paciente Exame EX1.2",
+        "id": "11998413-6688-4da9-9338-8a714440644e",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "method": "POST",
+          "url": "https://ocullare.ippolo.com.br/api/v1/pacientes/",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.payload }}",
+          "options": {
+            "response": {
+              "response": {
+                "fullResponse": true,
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "1bf1c5c1300cd31b1c690af36add02effe0d6a51f9b252907a7e5b1a4298ddea"
+      },
+      {
+        "name": "Processar Cadastro Paciente Exame EX1.2",
+        "id": "bd541252-e9e5-4f9a-808a-8be49e8d152e",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nfunction parseState(raw){\n  if(!raw) return {\n    versao:'EX1.3',\n    ativo:true,\n    iniciado_explicitamente:true,\n    etapa:'inicio_exames',\n    exames:[]\n  };\n  if(typeof raw==='object') return raw;\n  try{\n    const x=JSON.parse(String(raw));\n    return x&&typeof x==='object'\n      ? x\n      : {\n          versao:'EX1.3',\n          ativo:true,\n          iniciado_explicitamente:true,\n          etapa:'inicio_exames',\n          exames:[]\n        };\n  }catch{\n    return {\n      versao:'EX1.3',\n      ativo:true,\n      iniciado_explicitamente:true,\n      etapa:'inicio_exames',\n      exames:[]\n    };\n  }\n}\n\nfunction norm(v){\n  return String(v??'')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g,'')\n    .trim()\n    .toLowerCase();\n}\n\nfunction hojeManaus(){\n  const parts=new Intl.DateTimeFormat('en-US',{\n    timeZone:'America/Manaus',\n    year:'numeric',\n    month:'2-digit',\n    day:'2-digit'\n  }).formatToParts(new Date());\n\n  const x={};\n  for(const p of parts)x[p.type]=p.value;\n  return `${x.year}-${x.month}-${x.day}`;\n}\n\nfunction normalizarData(v){\n  v=String(v??'').trim();\n\n  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v)){\n    return v;\n  }\n\n  const m=v.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);\n  if(m){\n    return `${m[3]}-${m[2]}-${m[1]}`;\n  }\n\n  return v;\n}\n\nfunction dataValida(v){\n  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(v??''))){\n    return false;\n  }\n\n  const [y,m,d]=v.split('-').map(Number);\n  const dt=new Date(Date.UTC(y,m-1,d));\n\n  return (\n    dt.getUTCFullYear()===y &&\n    dt.getUTCMonth()===m-1 &&\n    dt.getUTCDate()===d\n  );\n}\n\nfunction dataBr(v){\n  const m=String(v??'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);\n  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v??'');\n}\n\nfunction telefoneLocal(v){\n  let t=String(v??'').replace(/\\D/g,'');\n  if(t.startsWith('55')&&(t.length===12||t.length===13)){\n    t=t.slice(2);\n  }\n  return [10,11].includes(t.length) ? t : null;\n}\n\nfunction resumoMinimo(state){\n  const cpf=String(\n    state?.paciente?.cpf ??\n    state?.cpf ??\n    ''\n  ).replace(/\\D/g,'');\n\n  return {\n    paciente:state?.paciente?.nome??'',\n    cpf_mascarado:cpf.length===11\n      ? `XXX.XXX.XXX-${cpf.slice(-2)}`\n      : 'CPF cadastrado',\n    exames:(state.exames??[]).map(x=>x.nome),\n    modalidade:state.modalidade==='convenio'\n      ? 'Convênio'\n      : 'Particular',\n    convenio:state.modalidade==='convenio'\n      ? (state?.convenio?.nome??null)\n      : null,\n    data_preferencial:state?.preferencias?.data_preferencial??null,\n    pedido_medico:state.pedido_medico===true\n      ? 'Sim'\n      : state.pedido_medico===false\n        ? 'Não'\n        : 'Não informado'\n  };\n}\n\nconst ctx=$('Preparar Cadastro Paciente Exame EX1.2').first().json;\nconst state=ctx.state;\n\nconst response=$json;\nconst statusCode=Number(response.statusCode??0);\nconst body=response.body??response.data??response;\n\nlet resposta;\n\nif(statusCode===201 && body && Number(body.id)>0){\n  state.consulta_cadastro_realizada=true;\n  state.cadastro_localizado=true;\n\n  state.paciente={\n    id:Number(body.id),\n    nome:String(body.nome??ctx.nome).trim(),\n    cpf:String(body.cpf??ctx.cpf).replace(/\\D/g,''),\n    telefone:String(body.telefone??ctx.telefone??'').replace(/\\D/g,'')\n  };\n\n  state.resumo_apresentado=true;\n  state.etapa='aguardando_confirmacao_exame';\n\n  resposta={\n    sucesso:true,\n    status:'paciente_cadastrado_resumo_pronto',\n    paciente_id:state.paciente.id,\n    resumo:resumoMinimo(state)\n  };\n\n}else{\n  resposta={\n    sucesso:false,\n    status:'erro_cadastro',\n    status_code:statusCode||null,\n    mensagem:'Não foi possível cadastrar o paciente.',\n    detalhes:body\n  };\n}\n\nreturn [{json:{state,resposta}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "7141b0cfd6555e69261a91b2265eb2fa92926c30c09ea89138921ae6f92342f6"
+      },
+      {
+        "name": "Erro Cadastro Paciente Exame EX1.2",
+        "id": "e604e3ba-4b41-4c39-a7b7-12f4e58f0132",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nreturn [{\n  json:{\n    state:$json.state,\n    resposta:{\n      sucesso:false,\n      status:'dados_invalidos',\n      mensagem:'Não foi possível fazer o cadastro mínimo.',\n      erros:$json.erros\n    }\n  }\n}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "36bb55c40277a150187d7ea80f703e066967f63a6326dcccdc74511b82d56a5f"
+      },
+      {
+        "name": "Salvar Estado - Cadastro Paciente Exame EX1.2",
+        "id": "aa920ca9-ded3-4e39-baf2-dc950fdfc72c",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "set",
+          "key": "={{ 'ocullare:exames:' + $('Entrada - Cadastro Paciente Exame EX1.2').first().json.sessionId }}",
+          "value": "={{ JSON.stringify($json.state) }}"
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "391f194e65915c771611d72f78c8a95bb619cfd2921e38238b27b9d9ee15a250"
+      },
+      {
+        "name": "Retorno - Cadastro Paciente Exame EX1.2",
+        "id": "fa9b248b-bced-4918-b8cb-c2b61a9e5e00",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nlet resposta;\n\ntry{\n  resposta=$('Processar Cadastro Paciente Exame EX1.2').first().json.resposta;\n}catch{}\n\nif(!resposta){\n  try{\n    resposta=$('Erro Cadastro Paciente Exame EX1.2').first().json.resposta;\n  }catch{}\n}\n\nreturn [{\n  json:resposta??{\n    sucesso:false,\n    status:'erro_interno'\n  }\n}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "40352b5c7bfe1ae389d05d9b9188d36352c93a1cacf6632ffab64ffa2d133264"
+      }
+    ],
+    "selected_nodes": [
+      {
+        "name": "Entrada - Validar/Cadastrar Paciente Exame EX1.5",
+        "id": "8546c180-7549-4ce4-8265-1da270c5f808",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "sessionId"
+              },
+              {
+                "name": "nome"
+              },
+              {
+                "name": "cpf"
+              },
+              {
+                "name": "data_nascimento"
+              },
+              {
+                "name": "telefone"
+              }
+            ]
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "f3fe29acbdaee4dc01c5fc1a99b12cd0aabbe1a4df06467d238c954e5c6bfed0"
+      },
+      {
+        "name": "Get Estado - Paciente Exame EX1.5",
+        "id": "215e29b6-4c24-4691-aed9-a0ea07e5e3a1",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "get",
+          "propertyName": "stateRaw",
+          "key": "={{ 'ocullare:exames:' + $('Entrada - Validar/Cadastrar Paciente Exame EX1.5').first().json.sessionId }}",
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "977e10cdaeaacb09a3087f72c3016c5e739cce9eb3abdc1a68c91456892f362a"
+      },
+      {
+        "name": "Preparar Dados Paciente Exame EX1.5",
+        "id": "c9b7fa47-9c9e-4734-b7ae-dc89da3565b1",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nfunction parseState(raw){\n  if(!raw) return {\n    versao:'EX1.5',\n    ativo:true,\n    iniciado_explicitamente:true,\n    etapa:'inicio_exames',\n    exames:[]\n  };\n  if(typeof raw==='object') return raw;\n  try{\n    const x=JSON.parse(String(raw));\n    return x&&typeof x==='object'\n      ? x\n      : {\n          versao:'EX1.5',\n          ativo:true,\n          iniciado_explicitamente:true,\n          etapa:'inicio_exames',\n          exames:[]\n        };\n  }catch{\n    return {\n      versao:'EX1.5',\n      ativo:true,\n      iniciado_explicitamente:true,\n      etapa:'inicio_exames',\n      exames:[]\n    };\n  }\n}\n\nfunction cpfValido(c){\n  c=String(c??'').replace(/\\D/g,'');\n  if(!/^\\d{11}$/.test(c)||/^(\\d)\\1{10}$/.test(c)) return false;\n\n  let s=0;\n  for(let i=0;i<9;i++) s+=Number(c[i])*(10-i);\n\n  let d1=(s*10)%11;\n  if(d1===10)d1=0;\n  if(d1!==Number(c[9]))return false;\n\n  s=0;\n  for(let i=0;i<10;i++) s+=Number(c[i])*(11-i);\n\n  let d2=(s*10)%11;\n  if(d2===10)d2=0;\n\n  return d2===Number(c[10]);\n}\n\nfunction normalizarData(v){\n  v=String(v??'').trim();\n\n  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v)) return v;\n\n  const m=v.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);\n  if(m) return `${m[3]}-${m[2]}-${m[1]}`;\n\n  return v;\n}\n\nfunction dataValida(v){\n  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(v??''))) return false;\n\n  const [y,m,d]=v.split('-').map(Number);\n  const dt=new Date(Date.UTC(y,m-1,d));\n\n  return (\n    dt.getUTCFullYear()===y &&\n    dt.getUTCMonth()===m-1 &&\n    dt.getUTCDate()===d\n  );\n}\n\nfunction hojeManaus(){\n  const parts=new Intl.DateTimeFormat('en-US',{\n    timeZone:'America/Manaus',\n    year:'numeric',\n    month:'2-digit',\n    day:'2-digit'\n  }).formatToParts(new Date());\n\n  const x={};\n  for(const p of parts)x[p.type]=p.value;\n  return `${x.year}-${x.month}-${x.day}`;\n}\n\nfunction telefoneLocal(v){\n  let t=String(v??'').replace(/\\D/g,'');\n\n  if(t.startsWith('55')&&(t.length===12||t.length===13)){\n    t=t.slice(2);\n  }\n\n  return [10,11].includes(t.length) ? t : null;\n}\n\nconst input=$('Entrada - Validar/Cadastrar Paciente Exame EX1.5').first().json;\nconst state=parseState($json.stateRaw);\nstate.versao='EX1.5';\n\nconst nome=String(input.nome??'').trim();\nconst cpf=String(input.cpf??'').replace(/\\D/g,'');\nconst data_nascimento=normalizarData(input.data_nascimento);\nconst telefone=telefoneLocal(input.telefone);\n\nconst faltantes=[];\nconst invalidos=[];\nconst errosEstado=[];\n\nif(!nome) faltantes.push('nome');\nelse if(nome.length<3) invalidos.push('nome');\n\nif(!cpf) faltantes.push('cpf');\nelse if(!cpfValido(cpf)) invalidos.push('cpf');\n\nif(!data_nascimento) faltantes.push('data_nascimento');\nelse if(\n  !dataValida(data_nascimento) ||\n  data_nascimento > hojeManaus()\n){\n  invalidos.push('data_nascimento');\n}\n\nif(!telefone) {\n  if(String(input.telefone??'').trim()) invalidos.push('telefone');\n  else faltantes.push('telefone');\n}\n\nif(!Array.isArray(state.exames)||!state.exames.length){\n  errosEstado.push('exames ausentes');\n}\n\nif(!['particular','convenio'].includes(state.modalidade)){\n  errosEstado.push('modalidade ausente');\n}\n\nif(\n  state.modalidade==='convenio' &&\n  !state?.convenio?.id\n){\n  errosEstado.push('convênio ausente');\n}\n\nif(state.etapa!=='aguardando_dados_paciente_exame'){\n  errosEstado.push('etapa inválida para dados do paciente');\n}\n\nconst payload={\n  nome,\n  cpf,\n  data_nascimento,\n  telefone,\n  convenio:\n    state.modalidade==='convenio'\n      ? Number(state.convenio.id)\n      : null\n};\n\nreturn [{\n  json:{\n    state,\n    nome,\n    cpf,\n    data_nascimento,\n    telefone,\n    payload,\n    validacao_ok:\n      faltantes.length===0 &&\n      invalidos.length===0 &&\n      errosEstado.length===0,\n    campos_faltantes:faltantes,\n    campos_invalidos:invalidos,\n    erros_estado:errosEstado\n  }\n}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "74cc39493bfbfb9909628633a75a4995e2d8b17018299f5e25d0a8e7ff4b481d"
+      },
+      {
+        "name": "Dados Paciente Exame Válidos?",
+        "id": "32d104fc-cde3-45c9-a647-324b92395631",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "41de3af6-063f-4df4-a406-52e159ce1c72",
+                "leftValue": "={{ $json.validacao_ok }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "701377090e617ca0dc8e6da8fedfc13a522bfa63aa9906c63d9d9063beb3470b"
+      },
+      {
+        "name": "GET - Localizar Paciente Exame EX1.5",
+        "id": "f309a3d6-2854-4194-9567-d01d778464a8",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/pacientes/localizar/?cpf=' + $('Preparar Dados Paciente Exame EX1.5').first().json.cpf }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "fullResponse": true,
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "5163cb5b0664f7b7135705dfe21f57cea85f2d43fa31c86e1b2b4b9ce44cc1f4"
+      },
+      {
+        "name": "Processar Localização Paciente Exame EX1.5",
+        "id": "9b4103c9-2bff-40d7-b663-e61eb2015ba5",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nconst ctx=$('Preparar Dados Paciente Exame EX1.5').first().json;\nconst state=ctx.state;\n\nconst response=$json;\nconst statusCode=Number(response.statusCode??0);\nconst body=response.body??response.data??response;\n\nlet continuar=false;\nlet paciente_encontrado=false;\nlet resposta;\n\nif(statusCode<200||statusCode>=300||!Array.isArray(body)){\n  state.etapa='aguardando_dados_paciente_exame';\n\n  resposta={\n    sucesso:false,\n    status:'erro_consulta_paciente_exame',\n    mensagem:'Não foi possível validar o cadastro do paciente neste momento.',\n    cadastro_pendente:true\n  };\n\n}else if(body.length>0){\n  const p=body[0];\n  const id=Number(p?.id);\n\n  if(!Number.isInteger(id)||id<=0){\n    state.etapa='aguardando_dados_paciente_exame';\n\n    resposta={\n      sucesso:false,\n      status:'retorno_paciente_invalido_exame',\n      mensagem:'O cadastro localizado retornou dados incompletos.',\n      cadastro_pendente:true\n    };\n\n  }else{\n    state.cpf=ctx.cpf;\n    state.consulta_cadastro_realizada=true;\n    state.cadastro_localizado=true;\n\n    state.paciente={\n      id,\n      nome:String(p.nome??ctx.nome).trim(),\n      cpf:String(p.cpf??ctx.cpf).replace(/\\D/g,''),\n      data_nascimento:p.data_nascimento??ctx.data_nascimento,\n      telefone:String(p.telefone??ctx.telefone??'').replace(/\\D/g,'')\n    };\n\n    state.resumo_apresentado=false;\n    state.etapa='aguardando_pedido_medico_exame';\n\n    continuar=true;\n    paciente_encontrado=true;\n\n    resposta={\n      sucesso:true,\n      status:'paciente_exame_validado',\n      paciente_id:id,\n      cadastro_existente:true,\n      cadastro_criado:false,\n      checagem_silenciosa:true,\n      proximo_passo:'perguntar_pedido_medico'\n    };\n  }\n\n}else{\n  // CPF válido, mas não existe: seguir silenciosamente para o POST.\n  state.cpf=ctx.cpf;\n  state.consulta_cadastro_realizada=true;\n  state.cadastro_localizado=false;\n  state.paciente=null;\n  state.etapa='aguardando_dados_paciente_exame';\n\n  continuar=true;\n  paciente_encontrado=false;\n\n  resposta={\n    sucesso:true,\n    status:'paciente_exame_nao_encontrado_cadastrar',\n    cadastro_existente:false,\n    cadastro_criado:false,\n    checagem_silenciosa:true\n  };\n}\n\nreturn [{\n  json:{\n    state,\n    payload:ctx.payload,\n    nome:ctx.nome,\n    cpf:ctx.cpf,\n    data_nascimento:ctx.data_nascimento,\n    telefone:ctx.telefone,\n    continuar,\n    paciente_encontrado,\n    resposta\n  }\n}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "f0d47dd47185f366c1d13eee5bfbcd61fe161ebcd9197e105c265c41bd02532e"
+      },
+      {
+        "name": "Consulta Paciente Pode Continuar?",
+        "id": "f0620ad8-4645-4923-9cba-78d017d3f603",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "41de3af6-063f-4df4-a406-52e159ce1c72",
+                "leftValue": "={{ $json.continuar }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "9e44bce59e4df0a146b3bf4e0b9236f4de9313af160e81a2b7c08f5813c6f870"
+      },
+      {
+        "name": "Paciente Exame Já Existe?",
+        "id": "5213672c-bb17-48ef-90a3-00eb3e735169",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "41de3af6-063f-4df4-a406-52e159ce1c72",
+                "leftValue": "={{ $json.paciente_encontrado }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "92a1e85d4a93911a4224db2f393767168b56d13f0878d46b2dfd38b00700e737"
+      },
+      {
+        "name": "POST - Cadastrar Paciente Exame EX1.5",
+        "id": "bde95603-b66b-4943-95f1-fdceb508adea",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "method": "POST",
+          "url": "https://ocullare.ippolo.com.br/api/v1/pacientes/",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $('Processar Localização Paciente Exame EX1.5').first().json.payload }}",
+          "options": {
+            "response": {
+              "response": {
+                "fullResponse": true,
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "785dbc8420af83ca22a3825cdab2271142e635bff757e28dca38dc0d795b033a"
+      },
+      {
+        "name": "Processar Cadastro Paciente Exame EX1.5",
+        "id": "aa94e8a0-625c-41d8-bcaa-3f1a10ebeb36",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nconst ctx=$('Processar Localização Paciente Exame EX1.5').first().json;\nconst state=ctx.state;\n\nconst response=$json;\nconst statusCode=Number(response.statusCode??0);\nconst body=response.body??response.data??response;\n\nlet resposta;\n\nif(statusCode===201 && body && Number(body.id)>0){\n  state.consulta_cadastro_realizada=true;\n  state.cadastro_localizado=true;\n  state.cpf=ctx.cpf;\n\n  state.paciente={\n    id:Number(body.id),\n    nome:String(body.nome??ctx.nome).trim(),\n    cpf:String(body.cpf??ctx.cpf).replace(/\\D/g,''),\n    data_nascimento:body.data_nascimento??ctx.data_nascimento,\n    telefone:String(body.telefone??ctx.telefone??'').replace(/\\D/g,'')\n  };\n\n  state.resumo_apresentado=false;\n  state.etapa='aguardando_pedido_medico_exame';\n\n  resposta={\n    sucesso:true,\n    status:'paciente_exame_validado',\n    paciente_id:state.paciente.id,\n    cadastro_existente:false,\n    cadastro_criado:true,\n    checagem_silenciosa:true,\n    proximo_passo:'perguntar_pedido_medico'\n  };\n\n}else{\n  state.cadastro_localizado=false;\n  state.paciente=null;\n  state.etapa='aguardando_dados_paciente_exame';\n\n  resposta={\n    sucesso:false,\n    status:'erro_cadastro_paciente_exame',\n    status_code:statusCode||null,\n    mensagem:'Não foi possível cadastrar o paciente.',\n    cadastro_pendente:true,\n    detalhes:body\n  };\n}\n\nreturn [{json:{state,resposta}}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "3e352ab49983a26d1ef881c7768942f4a4dac60b085c7f06c1460eb336090158"
+      },
+      {
+        "name": "Erro Dados Paciente Exame EX1.5",
+        "id": "b0992c22-7a37-4c98-9035-53277e631007",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nconst state=$json.state;\nstate.etapa='aguardando_dados_paciente_exame';\n\nreturn [{\n  json:{\n    state,\n    resposta:{\n      sucesso:false,\n      status:'dados_paciente_exame_invalidos',\n      cadastro_pendente:true,\n      campos_faltantes:$json.campos_faltantes??[],\n      campos_invalidos:$json.campos_invalidos??[],\n      erros_estado:$json.erros_estado??[],\n      mensagem:'Revise somente os dados indicados antes de continuar.'\n    }\n  }\n}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "c6cccde7798636bbc4c5edd284a5c979aaaff84f084838323035ed1c6f2eecbb"
+      },
+      {
+        "name": "Salvar Estado - Paciente Exame EX1.5",
+        "id": "0f6e5ae0-1578-4610-875a-a3d03094aa19",
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "operation": "set",
+          "key": "={{ 'ocullare:exames:' + $('Entrada - Validar/Cadastrar Paciente Exame EX1.5').first().json.sessionId }}",
+          "value": "={{ JSON.stringify($json.state) }}"
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "redis"
+        ],
+        "sha256_parameters_original": "b375e15b0cd5445e0a79d0a57bc9b9351994a2c9ca4929091cfc4dc724a387d1"
+      },
+      {
+        "name": "Retorno - Paciente Exame EX1.5",
+        "id": "2acc9408-205c-40e1-aeb0-d8f0fec4d422",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "jsCode": "\nlet resposta=null;\n\ntry{\n  resposta=$('Processar Cadastro Paciente Exame EX1.5').first().json.resposta;\n}catch{}\n\nif(!resposta){\n  try{\n    const x=$('Processar Localização Paciente Exame EX1.5').first().json;\n    // Somente usar esta resposta se o paciente foi encontrado ou a consulta falhou.\n    if(\n      x.paciente_encontrado===true ||\n      x.continuar===false\n    ){\n      resposta=x.resposta;\n    }\n  }catch{}\n}\n\nif(!resposta){\n  try{\n    resposta=$('Erro Dados Paciente Exame EX1.5').first().json.resposta;\n  }catch{}\n}\n\nreturn [{\n  json:resposta??{\n    sucesso:false,\n    status:'erro_interno_paciente_exame'\n  }\n}];\n"
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "4877fff521db3c651fbb3e71e6b00f96aa924df1d5e013407d08b874a251b57a"
+      }
+    ],
+    "old_edges": [
+      {
+        "source": "Entrada - Cadastro Paciente Exame EX1.2",
+        "kind": "main",
+        "output": 0,
+        "target": "Get Estado - Cadastro Paciente Exame EX1.2",
+        "input": 0
+      },
+      {
+        "source": "Get Estado - Cadastro Paciente Exame EX1.2",
+        "kind": "main",
+        "output": 0,
+        "target": "Preparar Cadastro Paciente Exame EX1.2",
+        "input": 0
+      },
+      {
+        "source": "Preparar Cadastro Paciente Exame EX1.2",
+        "kind": "main",
+        "output": 0,
+        "target": "Cadastro Paciente Exame Mínimo Válido?",
+        "input": 0
+      },
+      {
+        "source": "Cadastro Paciente Exame Mínimo Válido?",
+        "kind": "main",
+        "output": 0,
+        "target": "POST - Cadastrar Paciente Exame EX1.2",
+        "input": 0
+      },
+      {
+        "source": "Cadastro Paciente Exame Mínimo Válido?",
+        "kind": "main",
+        "output": 1,
+        "target": "Erro Cadastro Paciente Exame EX1.2",
+        "input": 0
+      },
+      {
+        "source": "POST - Cadastrar Paciente Exame EX1.2",
+        "kind": "main",
+        "output": 0,
+        "target": "Processar Cadastro Paciente Exame EX1.2",
+        "input": 0
+      },
+      {
+        "source": "Processar Cadastro Paciente Exame EX1.2",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Cadastro Paciente Exame EX1.2",
+        "input": 0
+      },
+      {
+        "source": "Erro Cadastro Paciente Exame EX1.2",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Cadastro Paciente Exame EX1.2",
+        "input": 0
+      },
+      {
+        "source": "Salvar Estado - Cadastro Paciente Exame EX1.2",
+        "kind": "main",
+        "output": 0,
+        "target": "Retorno - Cadastro Paciente Exame EX1.2",
+        "input": 0
+      }
+    ],
+    "selected_edges": [
+      {
+        "source": "Entrada - Validar/Cadastrar Paciente Exame EX1.5",
+        "kind": "main",
+        "output": 0,
+        "target": "Get Estado - Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "Get Estado - Paciente Exame EX1.5",
+        "kind": "main",
+        "output": 0,
+        "target": "Preparar Dados Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "Preparar Dados Paciente Exame EX1.5",
+        "kind": "main",
+        "output": 0,
+        "target": "Dados Paciente Exame Válidos?",
+        "input": 0
+      },
+      {
+        "source": "Dados Paciente Exame Válidos?",
+        "kind": "main",
+        "output": 0,
+        "target": "GET - Localizar Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "Dados Paciente Exame Válidos?",
+        "kind": "main",
+        "output": 1,
+        "target": "Erro Dados Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "GET - Localizar Paciente Exame EX1.5",
+        "kind": "main",
+        "output": 0,
+        "target": "Processar Localização Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "Processar Localização Paciente Exame EX1.5",
+        "kind": "main",
+        "output": 0,
+        "target": "Consulta Paciente Pode Continuar?",
+        "input": 0
+      },
+      {
+        "source": "Consulta Paciente Pode Continuar?",
+        "kind": "main",
+        "output": 0,
+        "target": "Paciente Exame Já Existe?",
+        "input": 0
+      },
+      {
+        "source": "Consulta Paciente Pode Continuar?",
+        "kind": "main",
+        "output": 1,
+        "target": "Salvar Estado - Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "Paciente Exame Já Existe?",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "Paciente Exame Já Existe?",
+        "kind": "main",
+        "output": 1,
+        "target": "POST - Cadastrar Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "POST - Cadastrar Paciente Exame EX1.5",
+        "kind": "main",
+        "output": 0,
+        "target": "Processar Cadastro Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "Processar Cadastro Paciente Exame EX1.5",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "Erro Dados Paciente Exame EX1.5",
+        "kind": "main",
+        "output": 0,
+        "target": "Salvar Estado - Paciente Exame EX1.5",
+        "input": 0
+      },
+      {
+        "source": "Salvar Estado - Paciente Exame EX1.5",
+        "kind": "main",
+        "output": 0,
+        "target": "Retorno - Paciente Exame EX1.5",
+        "input": 0
+      }
+    ]
+  }
+]

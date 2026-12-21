@@ -1,0 +1,497 @@
+[
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "consultar_especialidades",
+    "target": "Ul4UtnNk28Zoa1Wy",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "consultar_medicos",
+    "target": "bLUG8rpxJQmOAKTN",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "definir_modalidade",
+    "target": "X4NABiPb5hpIEBrG",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "consultar_convenios",
+    "target": "0FeOiXa65kqNlp0P",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "consultar_agenda_disponivel",
+    "target": "D4QsfsMSUgPaVWx0",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "selecionar_slot",
+    "target": "XPAQOvPqi0UwvuHr",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "definir_status_paciente",
+    "target": "OuytUJCbjRc0OUmO",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "consultar_paciente_cpf",
+    "target": "FtvvtqOqk8l4afte",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "cadastrar_paciente",
+    "target": "Yrk3Cvf9x61CWrGv",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "preparar_resumo",
+    "target": "sMqu8bBz7aQx17QJ",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "agendar_consulta",
+    "target": "1sCexzfEOdInqdbD",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "consultar_exames_ex",
+    "target": "2yn0ea2Nj3HkO5m1",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "selecionar_exames_ex",
+    "target": "ui3FY1pTAhyAPcjb",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "definir_modalidade_exame",
+    "target": "bwcsew4z3bg79fcs",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "selecionar_convenio_exame",
+    "target": "ltFuhZeWCeuHeRFT",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "preparar_resumo_exame_minimo",
+    "target": "me3xgJn6L3v9gsQA",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "validar_cadastrar_paciente_exame",
+    "target": "0KgilJgC81kUVFUU",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "consultar_especialidades_medico",
+    "target": "4jMwgqaGFHarVzH2",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "atribuirLentesContato",
+    "target": "g83dosoN6CiRvN9I",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "atribuirCirurgia",
+    "target": "pFJj2VpwBfTU1Bn7",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "atribuirAdministrativo",
+    "target": "ShWdfWUlRMTkeQej",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "atribuirSemPreferencia",
+    "target": "kECeocSKUogtzJa0",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "atribuirAtendimento",
+    "target": "KQtZDrQoxpMhrOFJ",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "atribuirUrgencia",
+    "target": "PqJHByx3n3FrVhcm",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "atribuirUrgencia2",
+    "target": "PqJHByx3n3FrVhcm",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "verificar_convenio",
+    "target": "8sjT4bqrMMOFE39L",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "atribuirConculta",
+    "target": "GVEighVcvXTFbrlE",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Call 'atribuirExame'",
+    "target": "T01X9Brg2w4q2vJ5",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "atribuirReagendamento",
+    "target": "RVfZ99gU7hzVvDCY",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "consultar_especialidades",
+    "target": "Ul4UtnNk28Zoa1Wy",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "consultar_medicos",
+    "target": "bLUG8rpxJQmOAKTN",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "definir_modalidade",
+    "target": "X4NABiPb5hpIEBrG",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "consultar_convenios",
+    "target": "0FeOiXa65kqNlp0P",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "consultar_agenda_disponivel",
+    "target": "D4QsfsMSUgPaVWx0",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "selecionar_slot",
+    "target": "XPAQOvPqi0UwvuHr",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "definir_status_paciente",
+    "target": "OuytUJCbjRc0OUmO",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "consultar_paciente_cpf",
+    "target": "FtvvtqOqk8l4afte",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "cadastrar_paciente",
+    "target": "Yrk3Cvf9x61CWrGv",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "preparar_resumo",
+    "target": "sMqu8bBz7aQx17QJ",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "agendar_consulta",
+    "target": "1sCexzfEOdInqdbD",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "consultar_exames_ex",
+    "target": "2yn0ea2Nj3HkO5m1",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "selecionar_exames_ex",
+    "target": "ui3FY1pTAhyAPcjb",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "definir_modalidade_exame",
+    "target": "bwcsew4z3bg79fcs",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "selecionar_convenio_exame",
+    "target": "ltFuhZeWCeuHeRFT",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "preparar_resumo_exame_minimo",
+    "target": "me3xgJn6L3v9gsQA",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "validar_cadastrar_paciente_exame",
+    "target": "0KgilJgC81kUVFUU",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "consultar_especialidades_medico",
+    "target": "4jMwgqaGFHarVzH2",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "atribuirLentesContato",
+    "target": "g83dosoN6CiRvN9I",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "atribuirCirurgia",
+    "target": "pFJj2VpwBfTU1Bn7",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "atribuirAdministrativo",
+    "target": "ShWdfWUlRMTkeQej",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "atribuirSemPreferencia",
+    "target": "kECeocSKUogtzJa0",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "atribuirAtendimento",
+    "target": "KQtZDrQoxpMhrOFJ",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "atribuirUrgencia",
+    "target": "PqJHByx3n3FrVhcm",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "verificar_convenio",
+    "target": "8sjT4bqrMMOFE39L",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  },
+  {
+    "source": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "atribuirAtendimento1",
+    "target": "KQtZDrQoxpMhrOFJ",
+    "status": "potentially_reachable",
+    "dynamic": false,
+    "present": true
+  }
+]

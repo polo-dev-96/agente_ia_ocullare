@@ -1,0 +1,170 @@
+ANALISE DE ESPACO EM DISCO - 13/12/2026
+Nenhum arquivo foi excluido.
+C: total 237,76 GiB; livre 12,03 GiB (aproximadamente 5%).
+Varredura: 1156716 arquivos; 110 falhas de acesso/leitura.
+Escopo: Users, ProgramData, projetos na raiz e pastas temporarias/atualizacoes selecionadas do Windows. Nao inclui varredura integral de Windows e Program Files.
+Tamanhos logicos: arquivos esparsos, compactados e sincronizados podem ocupar espaco fisico diferente. Arquivos em uso mudaram durante a leitura.
+
+CANDIDATOS A LIMPEZA (nao implica inutilidade comprovada):
+Windows Update: C:\Windows\SoftwareDistribution\Download - 4,67 GiB. Preferir a limpeza de arquivos temporarios do Windows, apos verificar atualizacoes pendentes.
+Spotify: LocalCache\Spotify\Data - 3,08 GiB. Limpar cache pelo aplicativo; pode exigir baixar conteudo novamente.
+npm: AppData\Local\npm-cache - 0,56 GiB; C:\e-comerce\.npm-cache - 0,93 GiB. Cache de dependencias; sera baixado novamente quando necessario.
+pip: AppData\Local\pip\cache - 0,46 GiB.
+Temp do usuario: aproximadamente 0,87 a 1,01 GiB, variando durante a leitura. Fechar aplicativos e preservar arquivos em uso.
+Docker: AppData\Local\Docker\log - 51,8 MiB de logs externos.
+Teams: MSTeams\Logs - 149 MiB.
+CrashDumps: 123 MiB; remover perde dados de diagnostico.
+VS Code: AppData\Roaming\Code\CachedExtensionVSIXs contem um instalador de extensao de 586 MiB.
+Lixeira: aproximadamente 4,3 MiB.
+
+ITENS GRANDES PARA REVISAO MANUAL:
+VMware: Documents\Virtual Machines - 31,13 GiB. Discos maiores modificados em 2024.
+VirtualBox: VirtualBox VMs - 28,43 GiB. debian: 16,95 GiB (disco modificado em 27/04/2026); debian01: 11,48 GiB (20/02/2026).
+Docker: docker_data.vhdx - 31,69 GiB. Pode conter volumes e bancos. Nao excluir diretamente. Motor Docker indisponivel; nao foi possivel medir imagens/cache/containers recuperaveis.
+Chrome: User Data - 6,26 GiB; Profile 1 Service Worker CacheStorage - 2,31 GiB. Pode incluir dados offline; revisar pelo navegador.
+Antigravity: .gemini\antigravity\browser_recordings - 1,52 GiB. Grava??es podem ser importantes.
+VS Code: .vscode\extensions - 3,59 GiB. Pasta oculta .8b0090a6-abea-4ad1-b0f4-94db8650c437 ocupa 1,54 GiB; verificar se e resquicio de atualizacao antes de remover.
+C:\e-comerce\.next - 0,69 GiB: artefatos de build; confirmar modo de execucao antes de remover.
+C:\Users\bruno\.git - 1,89 GiB: historico de repositorio; nao tratar como temporario.
+Quatro arquivos OBS-Studio-30.2.3-Windows-Installer.exe em projetos Alura: cerca de 533 MiB somados. Mesmo tamanho/nome; duplicidade nao confirmada por hash.
+
+PRESERVAR: pagefile.sys (7,74 GiB), swapfile.sys e discos virtuais em uso. hiberfil.sys (3,10 GiB) e arquivo do sistema; sua remocao requer desativar hibernacao, alterando o comportamento do Windows.
+
+MAIORES PASTAS MEDIDAS:
+137.38 GiB | C:\Users
+137.10 GiB | C:\Users\bruno
+64.39 GiB | C:\Users\bruno\AppData
+61.03 GiB | C:\Users\bruno\AppData\Local
+32.26 GiB | C:\Users\bruno\Documents
+31.87 GiB | C:\Users\bruno\AppData\Local\Docker
+31.82 GiB | C:\Users\bruno\AppData\Local\Docker\wsl
+31.69 GiB | C:\Users\bruno\AppData\Local\Docker\wsl\disk
+31.13 GiB | C:\Users\bruno\Documents\Virtual Machines
+28.43 GiB | C:\Users\bruno\VirtualBox VMs
+16.95 GiB | C:\Users\bruno\VirtualBox VMs\debian
+14.90 GiB | C:\Users\bruno\Documents\Virtual Machines\Debian 12.x
+11.48 GiB | C:\Users\bruno\VirtualBox VMs\debian01
+10.65 GiB | C:\Users\bruno\Documents\Virtual Machines\asterisks
+7.01 GiB | C:\Users\bruno\AppData\Local\Packages
+6.26 GiB | C:\Users\bruno\AppData\Local\Google\Chrome\User Data
+6.26 GiB | C:\Users\bruno\AppData\Local\Google\Chrome
+6.26 GiB | C:\Users\bruno\AppData\Local\Google
+4.67 GiB | C:\Windows\SoftwareDistribution\Download
+4.23 GiB | C:\Users\bruno\AppData\Local\Programs
+3.89 GiB | C:\Users\bruno\AppData\Local\Google\Chrome\User Data\Profile 1
+3.79 GiB | C:\Users\bruno\AppData\Local\Packages\SpotifyAB.SpotifyMusic_zpdnekdrzrea0
+3.66 GiB | C:\Users\bruno\Documents\Virtual Machines\asterisk
+3.59 GiB | C:\Users\bruno\.vscode
+3.59 GiB | C:\Users\bruno\.vscode\extensions
+3.54 GiB | C:\Users\bruno\AppData\Local\Packages\SpotifyAB.SpotifyMusic_zpdnekdrzrea0\LocalCache
+3.52 GiB | C:\Users\bruno\AppData\Local\Packages\SpotifyAB.SpotifyMusic_zpdnekdrzrea0\LocalCache\Spotify
+3.21 GiB | C:\Users\bruno\AppData\Roaming
+3.08 GiB | C:\Users\bruno\AppData\Local\Packages\SpotifyAB.SpotifyMusic_zpdnekdrzrea0\LocalCache\Spotify\Data
+2.95 GiB | C:\ProgramData
+2.80 GiB | C:\Users\bruno\AppData\Local\Programs\Microsoft VS Code
+2.54 GiB | C:\Users\bruno\AppData\Local\Perplexity
+2.48 GiB | C:\Users\bruno\AppData\Local\Microsoft
+2.42 GiB | C:\Windows\SoftwareDistribution\Download\ff984dbbffc7c00f7dce96506c956552
+2.36 GiB | C:\Users\bruno\AppData\Local\Google\Chrome\User Data\Profile 1\Service Worker
+2.33 GiB | C:\e-comerce
+2.31 GiB | C:\Users\bruno\AppData\Local\Perplexity\Comet
+2.31 GiB | C:\Users\bruno\AppData\Local\Google\Chrome\User Data\Profile 1\Service Worker\CacheStorage
+2.19 GiB | C:\Windows\SoftwareDistribution\Download\ff984dbbffc7c00f7dce96506c956552\Metadata
+2.03 GiB | C:\Users\bruno\AppData\Local\Google\Chrome\User Data\Profile 1\Service Worker\CacheStorage\0bf6ab7f94a21cdc9c1649f884333ec20f40a544
+1.93 GiB | C:\Users\bruno\AppData\Local\Google\Chrome\User Data\Profile 1\Service Worker\CacheStorage\0bf6ab7f94a21cdc9c1649f884333ec20f40a544\eb48921a-2142-43da-81b3-de3991232350
+1.92 GiB | C:\Users\bruno\Documents\Virtual Machines\CentOS 7 64-bit
+1.89 GiB | C:\Users\bruno\.git
+1.89 GiB | C:\Users\bruno\.git\objects
+1.84 GiB | C:\Users\bruno\Desktop
+1.81 GiB | C:\Users\bruno\.gemini
+1.79 GiB | C:\Users\bruno\AppData\Local\Perplexity\Comet\User Data
+1.62 GiB | C:\Users\bruno\.gemini\antigravity
+1.61 GiB | C:\Users\bruno\AppData\Roaming\Code
+1.61 GiB | C:\Windows\SoftwareDistribution\Download\7d31d8418b2dda20
+1.54 GiB | C:\Users\bruno\.vscode\extensions\.8b0090a6-abea-4ad1-b0f4-94db8650c437
+1.52 GiB | C:\Users\bruno\.gemini\antigravity\browser_recordings\f4abbbd0-6d1f-4995-966d-f021ab16005c
+1.52 GiB | C:\Users\bruno\.gemini\antigravity\browser_recordings
+1.39 GiB | C:\Users\bruno\.codex
+1.37 GiB | C:\Windows\SoftwareDistribution\Download\7d31d8418b2dda20\Metadata
+1.36 GiB | C:\Users\bruno\AppData\Local\ms-playwright
+1.28 GiB | C:\Users\bruno\AppData\Local\Postman
+1.27 GiB | C:\Users\bruno\Desktop\projeto_alura_space_1.0
+1.20 GiB | C:\Users\bruno\AppData\Local\Packages\Clipchamp.Clipchamp_yxz26nhyzhsrt
+1.20 GiB | C:\Users\bruno\AppData\Local\Packages\Clipchamp.Clipchamp_yxz26nhyzhsrt\LocalState
+1.20 GiB | C:\Users\bruno\AppData\Local\Packages\Clipchamp.Clipchamp_yxz26nhyzhsrt\LocalState\EBWebView
+1.20 GiB | C:\Windows\SoftwareDistribution\Download\ff984dbbffc7c00f7dce96506c956552\Metadata\Windows11.0-KB5089549-x64
+1.16 GiB | C:\Users\bruno\AppData\Local\Packages\Clipchamp.Clipchamp_yxz26nhyzhsrt\LocalState\EBWebView\Default
+1.13 GiB | C:\Users\bruno\AppData\Local\Packages\MSTeams_8wekyb3d8bbwe
+1.13 GiB | C:\Users\bruno\AppData\Local\Packages\MSTeams_8wekyb3d8bbwe\LocalCache
+
+MAIORES ARQUIVOS:
+31.69 GiB | 2026-12-13 | C:\Users\bruno\AppData\Local\Docker\wsl\disk\docker_data.vhdx
+16.95 GiB | 2026-04-27 | C:\Users\bruno\VirtualBox VMs\debian\debian.vdi
+11.48 GiB | 2026-02-20 | C:\Users\bruno\VirtualBox VMs\debian01\debian01.vdi
+3.87 GiB | 2024-10-31 | C:\Users\bruno\Documents\Virtual Machines\Debian 12.x\Debian 12.x-s001.vmdk
+3.60 GiB | 2024-10-31 | C:\Users\bruno\Documents\Virtual Machines\asterisks\asterisk-s001.vmdk
+3.35 GiB | 2024-10-31 | C:\Users\bruno\Documents\Virtual Machines\Debian 12.x\Debian 12.x-s005.vmdk
+2.96 GiB | 2024-10-31 | C:\Users\bruno\Documents\Virtual Machines\asterisks\asterisk-s002.vmdk
+2.90 GiB | 2024-10-31 | C:\Users\bruno\Documents\Virtual Machines\Debian 12.x\Debian 12.x-s002.vmdk
+2.73 GiB | 2024-10-31 | C:\Users\bruno\Documents\Virtual Machines\Debian 12.x\Debian 12.x-s003.vmdk
+2.56 GiB | 2024-10-31 | C:\Users\bruno\Documents\Virtual Machines\asterisks\asterisk-s004.vmdk
+2.05 GiB | 2024-10-31 | C:\Users\bruno\Documents\Virtual Machines\Debian 12.x\Debian 12.x-s004.vmdk
+2.00 GiB | 2024-07-06 | C:\Users\bruno\Documents\Virtual Machines\asterisk\asterisk-040b1aed.vmem
+1.11 GiB | 2024-07-06 | C:\Users\bruno\Documents\Virtual Machines\asterisk\asterisk-s001.vmdk
+0.99 GiB | 2024-11-02 | C:\Users\bruno\Documents\Virtual Machines\CentOS 7 64-bit\CentOS 7 64-bit-s001.vmdk
+0.94 GiB | 2024-10-31 | C:\Users\bruno\Documents\Virtual Machines\asterisks\asterisk-s005.vmdk
+0.63 GiB | 2024-11-02 | C:\Users\bruno\Documents\Virtual Machines\CentOS 7 64-bit\CentOS 7 64-bit-s002.vmdk
+0.59 GiB | 2024-10-31 | C:\Users\bruno\Documents\Virtual Machines\asterisks\asterisk-s003.vmdk
+0.57 GiB | 2026-10-29 | C:\Users\bruno\AppData\Roaming\Code\CachedExtensionVSIXs\openai.chatgpt-26.51021.22027-win32-x64
+0.47 GiB | 2026-10-27 | C:\Users\bruno\.git\objects\8f\ce4a661c8fba95da5848c29279be818414b2d6
+0.38 GiB | 2026-12-01 | C:\Users\bruno\.vscode\extensions\openai.chatgpt-26.1120.50957-win32-x64\bin\windows-x86_64\codex.exe
+0.38 GiB | 2026-12-01 | C:\Users\bruno\.codex\.sandbox-bin\codex.exe
+0.34 GiB | 2024-07-06 | C:\Users\bruno\Documents\Virtual Machines\asterisk\asterisk-s003.vmdk
+0.33 GiB | 2026-10-27 | C:\Users\bruno\AppData\Local\OpenAI\Codex\bin\08d187884f2330d1\codex.exe
+0.33 GiB | 2026-10-27 | C:\Users\bruno\.codex\plugins\.plugin-appserver\codex.exe
+0.33 GiB | 2026-10-27 | C:\Users\bruno\.vscode\extensions\.8b0090a6-abea-4ad1-b0f4-94db8650c437\bin\windows-x86_64\codex.exe
+0.32 GiB | 1969-12-31 | C:\Users\bruno\AppData\Roaming\Code\agent-host\sdk-cache\codex\0.163.0\win32-x64\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe
+0.30 GiB | 2026-11-22 | C:\Users\bruno\AppData\Local\Perplexity\Comet\Application\158.0.8127.333\chrome.dll
+0.29 GiB | 2026-10-27 | C:\Users\bruno\.vscode\extensions\.8b0090a6-abea-4ad1-b0f4-94db8650c437\bin\linux-x86_64\codex
+0.28 GiB | 2026-09-29 | C:\Users\bruno\AppData\Local\ms-playwright\chromium-1243\chrome-win64\chrome.dll
+0.27 GiB | 2024-11-02 | C:\Users\bruno\Documents\Virtual Machines\CentOS 7 64-bit\CentOS 7 64-bit-s003.vmdk
+0.27 GiB | 2026-07-21 | C:\Users\bruno\AppData\Local\ms-playwright\chromium-1228\chrome-win64\chrome.dll
+0.24 GiB | 2026-12-09 | C:\Users\bruno\AppData\Local\Temp\vscode-stable-user-x64\CodeSetup-stable-c1c08d4bc39acf595a956a93846b9cd257d466af.exe
+0.24 GiB | 2026-10-22 | C:\Users\bruno\AppData\Local\Programs\Bruno\resources\app.asar
+0.22 GiB | 2026-12-09 | C:\Users\bruno\AppData\Local\Programs\Microsoft VS Code\new_Code.exe
+0.22 GiB | 2026-12-01 | C:\Users\bruno\AppData\Local\Programs\Microsoft VS Code\Code.exe
+0.22 GiB | 2024-07-28 | C:\Users\bruno\Documents\Fightcade\Fightcade-win32-latest.exe
+0.21 GiB | 2023-08-23 | C:\Users\Public\Downloads\Norton\FORCE_UPGRADE_22_22_9\NGC-Generic.exe
+0.21 GiB | 2024-08-09 | C:\Users\bruno\OneDrive - POLO TELECOM COMERCIO E SERVIÇOS LTDA\Gravações\Treinamento modulo call center-20240809_153741-Meeting Recording.mp4
+0.21 GiB | 2026-12-05 | C:\Users\bruno\AppData\Local\Perplexity\CometUpdater\crx_cache\fe0d2b2e8340aa16d1e9c969e8e2be03ed450f3883341edfb62f568f3d65d886
+0.20 GiB | 2026-11-27 | C:\Users\bruno\AppData\Local\Postman\packages\Postman-x64-12.38.6-full.nupkg
+0.20 GiB | 2026-09-29 | C:\Users\bruno\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+0.20 GiB | 2024-07-06 | C:\Users\bruno\Documents\Virtual Machines\asterisk\asterisk-s004.vmdk
+0.20 GiB | 2026-11-27 | C:\Users\bruno\AppData\Local\Postman\app-12.38.6\Postman.exe
+0.20 GiB | 2026-11-19 | C:\Users\bruno\AppData\Local\Postman\app-12.37.3\Postman.exe
+0.19 GiB | 2026-10-22 | C:\Users\bruno\AppData\Local\Programs\Bruno\Bruno.exe
+0.19 GiB | 2026-07-21 | C:\Users\bruno\AppData\Local\ms-playwright\chromium_headless_shell-1228\chrome-headless-shell-win64\chrome-headless-shell.exe
+0.19 GiB | 2026-06-27 | C:\ProgramData\Applications\Cache\{15C7B361-A0B2-4E79-93E0-868B5000BA3F}\7.4.3.4726\FortiClientVPN.msi
+0.19 GiB | 2026-12-09 | C:\Users\bruno\.vscode\extensions\.64705ce8-16ea-4265-a992-f266bf03e06e\bin\windows-x86_64\codex.exe
+0.17 GiB | 2024-12-16 | C:\Users\bruno\AppData\Local\Packages\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\AppData\Indexed DB\IndexedDB.edb
+0.17 GiB | 2026-12-09 | C:\e-comerce\.next\dev\cache\turbopack\v16.4.6-54b876b6\00000139.sst
+0.17 GiB | 2026-12-09 | C:\Users\bruno\AppData\Local\Programs\Microsoft VS Code\c1c08d4bc3\resources\app\node_modules.asar.unpacked\@microsoft\copilot-sdk-win32-x64\prebuilds\win32-x64\runtime.node
+0.16 GiB | 2026-08-26 | C:\Users\bruno\Documents\ocullare\Postman (x64).exe
+0.16 GiB | 2025-10-07 | C:\Users\bruno\AppData\Local\Microsoft\Edge\User Data\ProvenanceData\2025.10.7.5\vti-b-p32-visual.quant.ort
+0.16 GiB | 2026-12-01 | C:\Users\bruno\AppData\Local\Programs\Microsoft VS Code\fd90a6deb0\resources\app\node_modules.asar.unpacked\@microsoft\copilot-sdk-win32-x64\prebuilds\win32-x64\runtime.node
+0.16 GiB | 2026-12-04 | C:\Users\bruno\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\node_modules.asar.unpacked\@microsoft\copilot-sdk-win32-x64\prebuilds\win32-x64\runtime.node
+0.15 GiB | 2025-10-07 | C:\Users\bruno\AppData\Local\Microsoft\Edge\User Data\component_crx_cache\f081de18a604e95a175eaf4dd91b35b7f17ad4de24ee2f20eeb034c979bbcccb
+0.14 GiB | 2026-11-27 | C:\Users\bruno\AppData\Local\bruno-updater\pending\bruno_4.4.0_x64_win.exe
+0.14 GiB | 2026-12-08 | C:\Users\bruno\AppData\Local\Microsoft\OneDrive\26.213.1101.0009\OneDriveSetup.exe
+0.14 GiB | 2023-10-02 | C:\ProgramData\Kaspersky Lab Setup Files\KFA21.14.5.462.0.282.0\corebases.cab
+0.14 GiB | 2026-12-13 | C:\Users\bruno\AppData\Local\Docker\wsl\main\ext4.vhdx
+0.14 GiB | 2026-12-09 | C:\ProgramData\Microsoft\Windows Defender\Definition Updates\{F76AD85F-7FE2-4BBE-BFA7-EADC10FD8748}\mpasbase.vdm
+0.14 GiB | 2026-12-02 | C:\Users\bruno\AppData\Local\Perplexity\Comet\User Data\extensions_crx_cache\47c4a368dadf9542fb58f6b9e7054609d624c74dfa723e31d06c78e9798227e4
+0.13 GiB | 2021-12-18 | C:\ProgramData\MySQL\MySQL Installer for Windows\Product Cache\mysql-8.0.28-winx64.msi
+0.13 GiB | 2024-11-14 | C:\Users\bruno\Desktop\projeto_alura_space_1.0\DJANGO-AUTENTICACAO DE FORMULARIOS E ALERTAS E OAUTHA2.0\ALURA-SPACE\staticfiles\assets\ícones\1x\OBS-Studio-30.2.3-Windows-Installer.exe
+0.13 GiB | 2024-11-14 | C:\Users\bruno\Desktop\projeto_alura_space_1.0\3- DJANGO-AUTENTICACAO DE FORMULARIOS E ALERTAS\CRUD_ALURA_SPACE\ALURA-SPACE\staticfiles\assets\ícones\1x\OBS-Studio-30.2.3-Windows-Installer.exe
+0.13 GiB | 2024-11-14 | C:\Users\bruno\Desktop\projeto_alura_space_1.0\3- DJANGO-AUTENTICACAO DE FORMULARIOS E ALERTAS\ALURA-SPACE\staticfiles\assets\ícones\1x\OBS-Studio-30.2.3-Windows-Installer.exe
+0.13 GiB | 2024-11-14 | C:\Users\bruno\Desktop\projeto_alura_space_1.0\3- DJANGO-AUTENTICACAO DE FORMULARIOS E ALERTAS - Copia\ALURA-SPACE\staticfiles\assets\ícones\1x\OBS-Studio-30.2.3-Windows-Installer.exe
+0.13 GiB | 2024-11-19 | C:\Users\bruno\Desktop\projeto_alura_space_1.0\3- DJANGO-AUTENTICACAO DE FORMULARIOS E ALERTAS\ALURA-SPACE\.git\objects\11\3aa0ead3a0e703d6bb3723cb8eb5cf5e3c7f8b
+0.13 GiB | 2024-11-19 | C:\Users\bruno\Desktop\projeto_alura_space_1.0\3- DJANGO-AUTENTICACAO DE FORMULARIOS E ALERTAS - Copia\ALURA-SPACE\.git\objects\11\3aa0ead3a0e703d6bb3723cb8eb5cf5e3c7f8b
+0.13 GiB | 2026-01-27 | C:\ProgramData\Applications\Cache\{C1CAB747-7463-4218-972B-56DA4032310F}\7.0.14.0585\FortiClient.msi

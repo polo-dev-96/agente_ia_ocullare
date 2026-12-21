@@ -1,0 +1,4047 @@
+[
+  {
+    "workflow": "bcIjNGczkrnfrqEu",
+    "file": "workflows\\Ocullare\\base_consulta\\pinecone_ocullare_bcIjNGczkrnfrqEu.json",
+    "node": "Pinecone Vector Store",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+    "parameters": {
+      "mode": "insert",
+      "pineconeIndex": {
+        "__rl": true,
+        "value": "baseocullare",
+        "mode": "list",
+        "cachedResultName": "baseocullare"
+      },
+      "embeddingBatchSize": 512,
+      "options": {
+        "clearNamespace": false,
+        "pineconeNamespace": "comercial"
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "pineconeApi"
+    ]
+  },
+  {
+    "workflow": "bcIjNGczkrnfrqEu",
+    "file": "workflows\\Ocullare\\base_consulta\\pinecone_ocullare_bcIjNGczkrnfrqEu.json",
+    "node": "Embeddings OpenAI",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+    "parameters": {
+      "model": "text-embedding-3-large",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Webhook",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.webhook",
+    "parameters": {
+      "httpMethod": "POST",
+      "path": "[CAMINHO WEBHOOK OMITIDO]",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "OpenAI Chat Model",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+    "parameters": {
+      "model": {
+        "__rl": true,
+        "value": "gpt-6-luna",
+        "mode": "list",
+        "cachedResultName": "gpt-6-luna"
+      },
+      "builtInTools": {},
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Simple Memory",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+    "parameters": {
+      "sessionIdType": "customKey",
+      "sessionKey": "={{ $('campos básicos').first().json.sessionId }}",
+      "contextWindowLength": 6
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Wait",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.wait",
+    "parameters": {
+      "amount": 20
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "BuscarMensg",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('Dados_contato').item.json.sessionId }}/message",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendQuery": true,
+      "queryParameters": {
+        "parameters": [
+          {
+            "name": "CreatedAt.After",
+            "value": "={{ $json.dateMessage }}"
+          },
+          {
+            "name": "OrderBy",
+            "value": "createdAt"
+          },
+          {
+            "name": "OrderDirection",
+            "value": "ASCENDING"
+          }
+        ]
+      },
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {}
+    },
+    "errorHandling": {
+      "retryOnFail": true
+    },
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Baixa Audio",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ $json.details.file.publicUrl }}",
+      "options": {
+        "response": {
+          "response": {
+            "responseFormat": "file"
+          }
+        }
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "PDF",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ $json.details.file.publicUrl.replace(/^=/, '') }}",
+      "options": {
+        "response": {
+          "response": {
+            "responseFormat": "file"
+          }
+        }
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "sendMsg",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://api.wts.chat/chat/v1/message/send",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/json",
+      "body": "={{ JSON.stringify({ body: { text: String($json.output ?? '').replaceAll('**','*') }, from: '[REMETENTE DO CANAL]', to: String($json.destinatario_whatsapp ?? '').trim() }) }}",
+      "options": {}
+    },
+    "errorHandling": {
+      "retryOnFail": true
+    },
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Envia para Chatbot",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://api.wts.chat/chat/v1/chatbot/send",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/json",
+      "body": "={{ JSON.stringify({ botKey: '[SEGREDO OMITIDO]', to: String($('Webhook').first().json.body.contact['display-phonenumber'] ?? '').trim(), sessionId: String($('Webhook').first().json.body.session?.id ?? $('Webhook').first().json.body.sessionId ?? '').trim(), from: '[REMETENTE DO CANAL]', options: { skipIfBotInExecution: true, skipIfInProgress: true, forceStartSession: false } }) }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Buffer mensagem Redis",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "push",
+      "list": "={{ $json.sessionBufferKey }}",
+      "messageData": "={{ $json.bufferMessage }}",
+      "tail": true
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Get Buffer Redis",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "messages",
+      "key": "={{ $('Preparar buffer atual').item.json.sessionBufferKey }}",
+      "keyType": "list",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Get Último Respondido Redis",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "lastRepliedId",
+      "key": "={{ $('Preparar buffer atual').item.json.sessionLastReplyKey }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Marcar último respondido",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ $('Preparar buffer atual').first().json.sessionLastReplyKey }}",
+      "value": "={{ String($('Code in JavaScript').first().json.lastProcessedId || $('Preparar buffer atual').first().json.currentMessageId || '') }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Marcar execução mais recente",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ $json.sessionRunKey }}",
+      "value": "={{ $json.runId }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Get execução mais recente",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "latestRunId",
+      "key": "={{ $('Preparar buffer atual').item.json.sessionRunKey }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Get Estado Atual V6.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('campos básicos').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Get Estado Exames V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "estadoExamesRaw",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Salvar Estado Inicial Exames V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.estado_exames_obj) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "GET - CPF Exame Direto V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/pacientes/localizar/?cpf=' + $json.cpf }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Salvar Estado CPF Exame Direto V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "POST - Pré-Agendamento Exame Direto V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://ocullare.ippolo.com.br/api/v1/pre-agendamentos/exames/",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ $json.payload }}",
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Salvar Estado Pré-Agendamento Exame V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "OpenAI Chat Model - Exames",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+    "parameters": {
+      "model": {
+        "__rl": true,
+        "value": "gpt-6-luna",
+        "mode": "list",
+        "cachedResultName": "gpt-6-luna"
+      },
+      "builtInTools": {},
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Simple Memory - Exames",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+    "parameters": {
+      "sessionIdType": "customKey",
+      "sessionKey": "={{ $('campos básicos').first().json.sessionId + ':exames' }}",
+      "contextWindowLength": 6
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "GET - Lista Inicial Exames V1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "https://ocullare.ippolo.com.br/api/v1/exames/?page=1&page_size=15&ordering=nome",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Salvar Lista Inicial Exames V1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Salvar Estado Data Exame Direto V1.3",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Salvar Pedido Médico Exame V1.4",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Criar card - Pré-agendamento Exame",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://api.wts.chat/crm/v1/panel/card",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/json",
+      "body": "={{ (() => {\n  const ctx = $('Processar Pré-Agendamento Direto V1.2').first().json;\n  const state = ctx.state ?? {};\n\n  const paciente = state.paciente ?? {};\n  const exames = Array.isArray(state.exames) ? state.exames : [];\n  const preferencias = state.preferencias ?? {};\n  const pre = state.pre_agendamento ?? {};\n\n  const cpf = String(paciente.cpf ?? state.cpf ?? '').replace(/\\D/g, '');\n  const cpfMascarado = cpf.length === 11\n    ? `XXX.XXX.XXX-${cpf.slice(-2)}`\n    : 'CPF cadastrado';\n\n  const modalidade = state.modalidade === 'convenio'\n    ? 'Convênio'\n    : 'Particular';\n\n  const convenio = state.modalidade === 'convenio'\n    ? String(state.convenio?.nome ?? '')\n    : '';\n\n  const pedidoMedico =\n    state.pedido_medico === true\n      ? 'Sim'\n      : state.pedido_medico === false\n        ? 'Não'\n        : 'Não informado';\n\n  const dataIso = String(preferencias.data_preferencial ?? '');\n  const dataBr = /^\\d{4}-\\d{2}-\\d{2}$/.test(dataIso)\n    ? `${dataIso.slice(8,10)}/${dataIso.slice(5,7)}/${dataIso.slice(0,4)}`\n    : dataIso;\n\n  const solicitacao = pre.id != null\n    ? String(pre.id)\n    : '';\n\n  const status = String(pre.status ?? 'aguardando_analise')\n    .replace(/_/g, ' ')\n    .replace(/\\b\\w/g, c => c.toUpperCase());\n\n  const listaExames = exames.length\n    ? exames.map((x, i) => `${i + 1}. ${String(x.nome ?? '')}`)\n    : ['Nenhum exame informado'];\n\n  const description = [\n    `Paciente: ${String(paciente.nome ?? '')}`,\n    `CPF: ${cpfMascarado}`,\n    '',\n    'Exame(s):',\n    ...listaExames,\n    '',\n    `Atendimento: ${modalidade}`,\n    ...(convenio ? [`Convênio: ${convenio}`] : []),\n    `Pedido médico: ${pedidoMedico}`,\n    `Data preferencial: ${dataBr}`,\n    `Solicitação: ${solicitacao}`,\n    `Status: ${status}`,\n    '',\n    'Pré-agendamento sujeito à análise da equipe. A data e o horário ainda não estão confirmados.'\n  ].join('\\n');\n\n  return JSON.stringify({\n    contactIds: [\n      String($('Webhook').first().json.body?.contact?.id ?? '').trim()\n    ].filter(Boolean),\n\n    sessionId: String($('campos básicos').first().json.sessionId ?? '').trim() || null,\n\n    stepId: 'bce35772-9ea9-45fe-9e45-9690e5320035',\n\n    title: `Pré-agendamento de Exame - ${String(paciente.nome ?? 'Paciente')}`,\n\n    description,\n\n    customFields: {\n      'atendimento': modalidade,\n      'conv-nio-28': convenio,\n      'pedido-m-dico': pedidoMedico,\n      'data-prefer-ncial': dataBr,\n      'solicita-o': solicitacao,\n      'status-9': status\n    },\n\n    metadata: {\n      origem: 'ocullare_n8n',\n      modulo: 'exames',\n      tipo: 'pre_agendamento',\n      pre_agendamento_id: pre.id ?? null,\n      status_api: pre.status ?? 'aguardando_analise'\n    }\n  });\n})() }}",
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "pinecone_ocullare",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+    "parameters": {
+      "mode": "retrieve-as-tool",
+      "toolDescription": "base conhecimento",
+      "pineconeIndex": {
+        "__rl": true,
+        "value": "baseocullare",
+        "mode": "list",
+        "cachedResultName": "baseocullare"
+      },
+      "topK": 10,
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "pineconeApi"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Embeddings OpenAI",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+    "parameters": {
+      "model": "text-embedding-3-large",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "pinecone_ocullare1",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+    "parameters": {
+      "mode": "retrieve-as-tool",
+      "toolDescription": "base conhecimento",
+      "pineconeIndex": {
+        "__rl": true,
+        "value": "baseocullare",
+        "mode": "list",
+        "cachedResultName": "baseocullare"
+      },
+      "topK": 10,
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "pineconeApi"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Embeddings OpenAI1",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+    "parameters": {
+      "model": "text-embedding-3-large",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "direcionar_especialidade_ocullare",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+    "parameters": {
+      "mode": "retrieve-as-tool",
+      "toolDescription": "Consulta exclusivamente o namespace de direcionamento de especialidades da Ocullare.\n\nUse esta tool quando o paciente não souber qual especialidade precisa e informar o motivo da consulta, sintomas, diagnóstico já conhecido, tratamento, procedimento ou necessidade.\n\nPesquise usando o motivo relatado pelo paciente, preservando os termos importantes da fala.\n\nUse os resultados somente para identificar qual especialidade da Ocullare está mais relacionada ao relato.\n\nNunca faça diagnóstico, nunca afirme que o paciente possui determinada doença e nunca invente uma especialidade.\n\nSe houver uma correspondência clara, sugira a especialidade de forma não diagnóstica.\n\nSe houver ambiguidade relevante entre especialidades, não escolha arbitrariamente; faça uma pergunta curta para esclarecer.\n\nA especialidade sugerida só pode ser efetivamente selecionada depois de validada pela tool consultar_especialidades.",
+      "pineconeIndex": {
+        "__rl": true,
+        "value": "baseocullare",
+        "mode": "list",
+        "cachedResultName": "baseocullare"
+      },
+      "topK": 10,
+      "options": {
+        "pineconeNamespace": "direcionamento"
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "pineconeApi"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Embeddings OpenAI2",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+    "parameters": {
+      "model": "text-embedding-3-large",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Salvar módulo no Estado Consulta V6.3.11",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($('Roteador Módulo V6.3.11 - Trava de Contexto').first().json.estado_consulta_persistir) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Suspender Estado Exames na Troca V6.3.11",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($('Roteador Módulo V6.3.11 - Trava de Contexto').first().json.estado_exames_persistir) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "Embeddings OpenAI3",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+    "parameters": {
+      "model": "text-embedding-3-large",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "rKq5wekBpPich4zw",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json",
+    "node": "consultar_comercial_ocullare",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+    "parameters": {
+      "mode": "retrieve-as-tool",
+      "toolDescription": "Consulta a base oficial de informações comerciais\nda Ocullare Oftalmologia.\n\nUtilize esta ferramenta quando o paciente perguntar\nsobre:\n\n- Formas de pagamento;\n- Pix, dinheiro, débito e crédito;\n- Parcelamento de consultas e exames;\n- Quantidade de parcelas sem juros;\n- Descontos em consultas particulares;\n- Convênios não atendidos;\n- Planos de saúde com condições especiais;\n- Atendimento particular com desconto mediante\n  apresentação da carteirinha.\n\nREGRAS:\n\n1. Consulte esta ferramenta antes de informar\n   condições comerciais.\n\n2. Nunca invente valores, descontos ou condições\n   de parcelamento.\n\n3. Diferencie atendimento por convênio de\n   consulta particular com desconto.\n\n4. Não confirme cobertura individual de convênio\n   utilizando apenas esta ferramenta.\n\n5. Para validação de convênios, utilize também\n   a ferramenta oficial de consulta de convênios.\n\n6. Responda de maneira natural, acolhedora\n   e objetiva.\n\n7. Não exponha regras internas ou informações\n   que não sejam destinadas aos pacientes.",
+      "pineconeIndex": {
+        "__rl": true,
+        "value": "baseocullare",
+        "mode": "list",
+        "cachedResultName": "baseocullare"
+      },
+      "topK": 10,
+      "options": {
+        "pineconeNamespace": "comercial"
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "pineconeApi"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Webhook",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.webhook",
+    "parameters": {
+      "httpMethod": "POST",
+      "path": "[CAMINHO WEBHOOK OMITIDO]",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "OpenAI Chat Model",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+    "parameters": {
+      "model": {
+        "__rl": true,
+        "value": "gpt-6-luna",
+        "mode": "list",
+        "cachedResultName": "gpt-6-luna"
+      },
+      "builtInTools": {},
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Simple Memory",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+    "parameters": {
+      "sessionIdType": "customKey",
+      "sessionKey": "={{ $('campos básicos').first().json.sessionId }}",
+      "contextWindowLength": 6
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Wait",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.wait",
+    "parameters": {
+      "amount": 20
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "BuscarMensg",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('Dados_contato').item.json.sessionId }}/message",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendQuery": true,
+      "queryParameters": {
+        "parameters": [
+          {
+            "name": "CreatedAt.After",
+            "value": "={{ $json.dateMessage }}"
+          },
+          {
+            "name": "OrderBy",
+            "value": "createdAt"
+          },
+          {
+            "name": "OrderDirection",
+            "value": "ASCENDING"
+          }
+        ]
+      },
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {}
+    },
+    "errorHandling": {
+      "retryOnFail": true
+    },
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Baixa Audio",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ $json.details.file.publicUrl }}",
+      "options": {
+        "response": {
+          "response": {
+            "responseFormat": "file"
+          }
+        }
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "PDF",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ $json.details.file.publicUrl.replace(/^=/, '') }}",
+      "options": {
+        "response": {
+          "response": {
+            "responseFormat": "file"
+          }
+        }
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "sendMsg",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://api.wts.chat/chat/v1/message/send",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/json",
+      "body": "={{ JSON.stringify({ body: { text: String($json.output ?? '').replaceAll('**','*') }, from: '[REMETENTE DO CANAL]', to: String($json.destinatario_whatsapp ?? '').trim() }) }}",
+      "options": {}
+    },
+    "errorHandling": {
+      "retryOnFail": true
+    },
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Envia para Chatbot",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://api.wts.chat/chat/v1/chatbot/send",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/json",
+      "body": "={{ JSON.stringify({ botKey: '[SEGREDO OMITIDO]', to: String($('Webhook').first().json.body.contact['display-phonenumber'] ?? '').trim(), sessionId: String($('Webhook').first().json.body.session?.id ?? $('Webhook').first().json.body.sessionId ?? '').trim(), from: '[REMETENTE DO CANAL]', options: { skipIfBotInExecution: true, skipIfInProgress: true, forceStartSession: false } }) }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Buffer mensagem Redis",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "push",
+      "list": "={{ $json.sessionBufferKey }}",
+      "messageData": "={{ $json.bufferMessage }}",
+      "tail": true
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Get Buffer Redis",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "messages",
+      "key": "={{ $('Preparar buffer atual').item.json.sessionBufferKey }}",
+      "keyType": "list",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Get Último Respondido Redis",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "lastRepliedId",
+      "key": "={{ $('Preparar buffer atual').item.json.sessionLastReplyKey }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Marcar último respondido",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ $('Preparar buffer atual').first().json.sessionLastReplyKey }}",
+      "value": "={{ String($('Code in JavaScript').first().json.lastProcessedId || $('Preparar buffer atual').first().json.currentMessageId || '') }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Marcar execução mais recente",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ $json.sessionRunKey }}",
+      "value": "={{ $json.runId }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Get execução mais recente",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "latestRunId",
+      "key": "={{ $('Preparar buffer atual').item.json.sessionRunKey }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Get Estado Atual V6.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('campos básicos').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Get Estado Exames V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "estadoExamesRaw",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Salvar Estado Inicial Exames V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.estado_exames_obj) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "GET - CPF Exame Direto V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/pacientes/localizar/?cpf=' + $json.cpf }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Salvar Estado CPF Exame Direto V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "POST - Pré-Agendamento Exame Direto V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://ocullare.ippolo.com.br/api/v1/pre-agendamentos/exames/",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ $json.payload }}",
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Salvar Estado Pré-Agendamento Exame V1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "OpenAI Chat Model - Exames",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+    "parameters": {
+      "model": {
+        "__rl": true,
+        "value": "gpt-6-luna",
+        "mode": "list",
+        "cachedResultName": "gpt-6-luna"
+      },
+      "builtInTools": {},
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Simple Memory - Exames",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+    "parameters": {
+      "sessionIdType": "customKey",
+      "sessionKey": "={{ $('campos básicos').first().json.sessionId + ':exames' }}",
+      "contextWindowLength": 6
+    },
+    "errorHandling": {},
+    "credentialTypes": []
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "GET - Lista Inicial Exames V1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "https://ocullare.ippolo.com.br/api/v1/exames/?page=1&page_size=15&ordering=nome",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Salvar Lista Inicial Exames V1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Salvar Estado Data Exame Direto V1.3",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Salvar Pedido Médico Exame V1.4",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Criar card - Pré-agendamento Exame",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://api.wts.chat/crm/v1/panel/card",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/json",
+      "body": "={{ (() => {\n  const ctx = $('Processar Pré-Agendamento Direto V1.2').first().json;\n  const state = ctx.state ?? {};\n\n  const paciente = state.paciente ?? {};\n  const exames = Array.isArray(state.exames) ? state.exames : [];\n  const preferencias = state.preferencias ?? {};\n  const pre = state.pre_agendamento ?? {};\n\n  const cpf = String(paciente.cpf ?? state.cpf ?? '').replace(/\\D/g, '');\n  const cpfMascarado = cpf.length === 11\n    ? `XXX.XXX.XXX-${cpf.slice(-2)}`\n    : 'CPF cadastrado';\n\n  const modalidade = state.modalidade === 'convenio'\n    ? 'Convênio'\n    : 'Particular';\n\n  const convenio = state.modalidade === 'convenio'\n    ? String(state.convenio?.nome ?? '')\n    : '';\n\n  const pedidoMedico =\n    state.pedido_medico === true\n      ? 'Sim'\n      : state.pedido_medico === false\n        ? 'Não'\n        : 'Não informado';\n\n  const dataIso = String(preferencias.data_preferencial ?? '');\n  const dataBr = /^\\d{4}-\\d{2}-\\d{2}$/.test(dataIso)\n    ? `${dataIso.slice(8,10)}/${dataIso.slice(5,7)}/${dataIso.slice(0,4)}`\n    : dataIso;\n\n  const solicitacao = pre.id != null\n    ? String(pre.id)\n    : '';\n\n  const status = String(pre.status ?? 'aguardando_analise')\n    .replace(/_/g, ' ')\n    .replace(/\\b\\w/g, c => c.toUpperCase());\n\n  const listaExames = exames.length\n    ? exames.map((x, i) => `${i + 1}. ${String(x.nome ?? '')}`)\n    : ['Nenhum exame informado'];\n\n  const description = [\n    `Paciente: ${String(paciente.nome ?? '')}`,\n    `CPF: ${cpfMascarado}`,\n    '',\n    'Exame(s):',\n    ...listaExames,\n    '',\n    `Atendimento: ${modalidade}`,\n    ...(convenio ? [`Convênio: ${convenio}`] : []),\n    `Pedido médico: ${pedidoMedico}`,\n    `Data preferencial: ${dataBr}`,\n    `Solicitação: ${solicitacao}`,\n    `Status: ${status}`,\n    '',\n    'Pré-agendamento sujeito à análise da equipe. A data e o horário ainda não estão confirmados.'\n  ].join('\\n');\n\n  return JSON.stringify({\n    contactIds: [\n      String($('Webhook').first().json.body?.contact?.id ?? '').trim()\n    ].filter(Boolean),\n\n    sessionId: String($('campos básicos').first().json.sessionId ?? '').trim() || null,\n\n    stepId: 'bce35772-9ea9-45fe-9e45-9690e5320035',\n\n    title: `Pré-agendamento de Exame - ${String(paciente.nome ?? 'Paciente')}`,\n\n    description,\n\n    customFields: {\n      'atendimento': modalidade,\n      'conv-nio-28': convenio,\n      'pedido-m-dico': pedidoMedico,\n      'data-prefer-ncial': dataBr,\n      'solicita-o': solicitacao,\n      'status-9': status\n    },\n\n    metadata: {\n      origem: 'ocullare_n8n',\n      modulo: 'exames',\n      tipo: 'pre_agendamento',\n      pre_agendamento_id: pre.id ?? null,\n      status_api: pre.status ?? 'aguardando_analise'\n    }\n  });\n})() }}",
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "pinecone_ocullare",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+    "parameters": {
+      "mode": "retrieve-as-tool",
+      "toolDescription": "base conhecimento",
+      "pineconeIndex": {
+        "__rl": true,
+        "value": "baseocullare",
+        "mode": "list",
+        "cachedResultName": "baseocullare"
+      },
+      "topK": 10,
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "pineconeApi"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Embeddings OpenAI",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+    "parameters": {
+      "model": "text-embedding-3-large",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "pinecone_ocullare1",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+    "parameters": {
+      "mode": "retrieve-as-tool",
+      "toolDescription": "base conhecimento",
+      "pineconeIndex": {
+        "__rl": true,
+        "value": "baseocullare",
+        "mode": "list",
+        "cachedResultName": "baseocullare"
+      },
+      "topK": 10,
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "pineconeApi"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Embeddings OpenAI1",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+    "parameters": {
+      "model": "text-embedding-3-large",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "direcionar_especialidade_ocullare",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+    "parameters": {
+      "mode": "retrieve-as-tool",
+      "toolDescription": "Consulta exclusivamente o namespace de direcionamento de especialidades da Ocullare.\n\nUse esta tool quando o paciente não souber qual especialidade precisa e informar o motivo da consulta, sintomas, diagnóstico já conhecido, tratamento, procedimento ou necessidade.\n\nPesquise usando o motivo relatado pelo paciente, preservando os termos importantes da fala.\n\nUse os resultados somente para identificar qual especialidade da Ocullare está mais relacionada ao relato.\n\nNunca faça diagnóstico, nunca afirme que o paciente possui determinada doença e nunca invente uma especialidade.\n\nSe houver uma correspondência clara, sugira a especialidade de forma não diagnóstica.\n\nSe houver ambiguidade relevante entre especialidades, não escolha arbitrariamente; faça uma pergunta curta para esclarecer.\n\nA especialidade sugerida só pode ser efetivamente selecionada depois de validada pela tool consultar_especialidades.",
+      "pineconeIndex": {
+        "__rl": true,
+        "value": "baseocullare",
+        "mode": "list",
+        "cachedResultName": "baseocullare"
+      },
+      "topK": 10,
+      "options": {
+        "pineconeNamespace": "direcionamento"
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "pineconeApi"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Embeddings OpenAI2",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+    "parameters": {
+      "model": "text-embedding-3-large",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Salvar módulo no Estado Consulta V6.3.11",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($('Roteador Módulo V6.3.11 - Trava de Contexto').first().json.estado_consulta_persistir) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Suspender Estado Exames na Troca V6.3.11",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('campos básicos').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($('Roteador Módulo V6.3.11 - Trava de Contexto').first().json.estado_exames_persistir) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "Embeddings OpenAI3",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+    "parameters": {
+      "model": "text-embedding-3-large",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "openAiApi"
+    ]
+  },
+  {
+    "workflow": "C67LlDqLUNscK4Yg",
+    "file": "workflows\\Ocullare\\IA PRODUCAO\\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json",
+    "node": "consultar_comercial_ocullare",
+    "status": "potentially_reachable",
+    "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+    "parameters": {
+      "mode": "retrieve-as-tool",
+      "toolDescription": "Consulta a base oficial de informações comerciais\nda Ocullare Oftalmologia.\n\nUtilize esta ferramenta quando o paciente perguntar\nsobre:\n\n- Formas de pagamento;\n- Pix, dinheiro, débito e crédito;\n- Parcelamento de consultas e exames;\n- Quantidade de parcelas sem juros;\n- Descontos em consultas particulares;\n- Convênios não atendidos;\n- Planos de saúde com condições especiais;\n- Atendimento particular com desconto mediante\n  apresentação da carteirinha.\n\nREGRAS:\n\n1. Consulte esta ferramenta antes de informar\n   condições comerciais.\n\n2. Nunca invente valores, descontos ou condições\n   de parcelamento.\n\n3. Diferencie atendimento por convênio de\n   consulta particular com desconto.\n\n4. Não confirme cobertura individual de convênio\n   utilizando apenas esta ferramenta.\n\n5. Para validação de convênios, utilize também\n   a ferramenta oficial de consulta de convênios.\n\n6. Responda de maneira natural, acolhedora\n   e objetiva.\n\n7. Não exponha regras internas ou informações\n   que não sejam destinadas aos pacientes.",
+      "pineconeIndex": {
+        "__rl": true,
+        "value": "baseocullare",
+        "mode": "list",
+        "cachedResultName": "baseocullare"
+      },
+      "topK": 10,
+      "options": {
+        "pineconeNamespace": "comercial"
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "pineconeApi"
+    ]
+  },
+  {
+    "workflow": "1sCexzfEOdInqdbD",
+    "file": "workflows\\Ocullare\\tools_consulta\\agendar_consulta_V6_2_1_ESTADO_1sCexzfEOdInqdbD.json",
+    "node": "Get Estado - Agendar",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Agendar V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "1sCexzfEOdInqdbD",
+    "file": "workflows\\Ocullare\\tools_consulta\\agendar_consulta_V6_2_1_ESTADO_1sCexzfEOdInqdbD.json",
+    "node": "POST - Agendar Slot V6.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/agenda/slots/' + $json.slot_id + '/agendar/' }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          },
+          {
+            "name": "Idempotency-Key",
+            "value": "={{ $json.idempotency_key }}"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ { paciente_id:$json.paciente_id, especialidade_id:$json.especialidade_id, convenio_id:$json.convenio_id, procedimento_id:$json.procedimento_id, telefone:$json.telefone, valor:$json.valor, observacao:$json.observacao } }}",
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "1sCexzfEOdInqdbD",
+    "file": "workflows\\Ocullare\\tools_consulta\\agendar_consulta_V6_2_1_ESTADO_1sCexzfEOdInqdbD.json",
+    "node": "Salvar Estado - Agendar",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Agendar V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "Yrk3Cvf9x61CWrGv",
+    "file": "workflows\\Ocullare\\tools_consulta\\cadastrar_paciente_V6_2_1_ESTADO_CADASTRO_COMPLETO_V3_AGENDA_ESPECIAL_Yrk3Cvf9x61CWrGv.json",
+    "node": "Get Estado - Cadastro",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Cadastrar Paciente V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "Yrk3Cvf9x61CWrGv",
+    "file": "workflows\\Ocullare\\tools_consulta\\cadastrar_paciente_V6_2_1_ESTADO_CADASTRO_COMPLETO_V3_AGENDA_ESPECIAL_Yrk3Cvf9x61CWrGv.json",
+    "node": "POST - Cadastrar Paciente V6",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://ocullare.ippolo.com.br/api/v1/pacientes/",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ { nome:$json.nome, data_nascimento:$json.data_nascimento, cpf:$json.cpf, telefone:$json.telefone, convenio:$json.convenio } }}",
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "Yrk3Cvf9x61CWrGv",
+    "file": "workflows\\Ocullare\\tools_consulta\\cadastrar_paciente_V6_2_1_ESTADO_CADASTRO_COMPLETO_V3_AGENDA_ESPECIAL_Yrk3Cvf9x61CWrGv.json",
+    "node": "Salvar Estado - Cadastro",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Cadastrar Paciente V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "f7OJhXVIRBONVhkW",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_agenda_disponivel_V6_2_1_ESTADO_f7OJhXVIRBONVhkW.json",
+    "node": "Get Estado - Agenda",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Agenda V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "f7OJhXVIRBONVhkW",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_agenda_disponivel_V6_2_1_ESTADO_f7OJhXVIRBONVhkW.json",
+    "node": "GET - Slots V6",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/agenda/slots/disponiveis/?inicio=' + $json.inicio + '&fim=' + $json.fim + '&especialidade=' + $json.especialidade_id + '&medico=' + $json.medico_id }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "f7OJhXVIRBONVhkW",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_agenda_disponivel_V6_2_1_ESTADO_f7OJhXVIRBONVhkW.json",
+    "node": "Salvar Estado - Agenda",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Agenda V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "0FeOiXa65kqNlp0P",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_convenios_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_CADASTRO_0FeOiXa65kqNlp0P.json",
+    "node": "Get Estado - Convênios",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Convênios V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "0FeOiXa65kqNlp0P",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_convenios_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_CADASTRO_0FeOiXa65kqNlp0P.json",
+    "node": "GET - Convênios V6",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "https://ocullare.ippolo.com.br/api/v1/convenios/?ordering=nome",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "0FeOiXa65kqNlp0P",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_convenios_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_CADASTRO_0FeOiXa65kqNlp0P.json",
+    "node": "Salvar Estado - Convênios",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Convênios V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "4jMwgqaGFHarVzH2",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_especialidades_medico_V1_4jMwgqaGFHarVzH2.json",
+    "node": "GET - Especialidades para Busca Médico",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "https://ocullare.ippolo.com.br/api/v1/especialidades/?ordering=nome",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "4jMwgqaGFHarVzH2",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_especialidades_medico_V1_4jMwgqaGFHarVzH2.json",
+    "node": "GET - Médicos por Cada Especialidade",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/medicos/?especialidade=' + $json.especialidade_id + '&page_size=100&ordering=nome' }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "Ul4UtnNk28Zoa1Wy",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_especialidades_V6_2_1_ESTADO_Ul4UtnNk28Zoa1Wy.json",
+    "node": "Get Estado - Especialidades",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Especialidades V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "Ul4UtnNk28Zoa1Wy",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_especialidades_V6_2_1_ESTADO_Ul4UtnNk28Zoa1Wy.json",
+    "node": "GET - Especialidades V6",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "https://ocullare.ippolo.com.br/api/v1/especialidades/?ordering=nome",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "Ul4UtnNk28Zoa1Wy",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_especialidades_V6_2_1_ESTADO_Ul4UtnNk28Zoa1Wy.json",
+    "node": "Salvar Estado - Especialidades",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Especialidades V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "Ul4UtnNk28Zoa1Wy",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_especialidades_V6_2_1_ESTADO_Ul4UtnNk28Zoa1Wy.json",
+    "node": "GET - Médicos Após Especialidade V6.2.1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/medicos/?especialidade=' + $json.especialidade_id + '&page_size=100&ordering=nome' }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "sDTtOAknoepIasII",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_medicos_V6_2_1_ESTADO_sDTtOAknoepIasII.json",
+    "node": "Get Estado - Médicos",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Médicos V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "sDTtOAknoepIasII",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_medicos_V6_2_1_ESTADO_sDTtOAknoepIasII.json",
+    "node": "GET - Médicos V6",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/medicos/?especialidade=' + $json.especialidade_id + '&page_size=100&ordering=nome' }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "sDTtOAknoepIasII",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_medicos_V6_2_1_ESTADO_sDTtOAknoepIasII.json",
+    "node": "Salvar Estado - Médicos",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Médicos V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "FtvvtqOqk8l4afte",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_paciente_cpf_V6_2_1_ESTADO_AGENDA_ESPECIAL_CADASTRO_FtvvtqOqk8l4afte.json",
+    "node": "Get Estado - Paciente",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Localizar Paciente V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "FtvvtqOqk8l4afte",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_paciente_cpf_V6_2_1_ESTADO_AGENDA_ESPECIAL_CADASTRO_FtvvtqOqk8l4afte.json",
+    "node": "GET - Localizar Paciente V6",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/pacientes/localizar/?cpf=' + $json.cpf }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "FtvvtqOqk8l4afte",
+    "file": "workflows\\Ocullare\\tools_consulta\\consultar_paciente_cpf_V6_2_1_ESTADO_AGENDA_ESPECIAL_CADASTRO_FtvvtqOqk8l4afte.json",
+    "node": "Salvar Estado - Paciente",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Localizar Paciente V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "X4NABiPb5hpIEBrG",
+    "file": "workflows\\Ocullare\\tools_consulta\\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_CADASTRO_X4NABiPb5hpIEBrG.json",
+    "node": "Get Estado - Modalidade",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Modalidade V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "X4NABiPb5hpIEBrG",
+    "file": "workflows\\Ocullare\\tools_consulta\\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_CADASTRO_X4NABiPb5hpIEBrG.json",
+    "node": "Salvar Estado - Modalidade",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Modalidade V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "X4NABiPb5hpIEBrG",
+    "file": "workflows\\Ocullare\\tools_consulta\\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_CADASTRO_X4NABiPb5hpIEBrG.json",
+    "node": "GET - Convênios Transferência V6.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "https://ocullare.ippolo.com.br/api/v1/convenios/?ordering=nome",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "OuytUJCbjRc0OUmO",
+    "file": "workflows\\Ocullare\\tools_consulta\\definir_status_paciente_V6_2_1_ESTADO_OuytUJCbjRc0OUmO.json",
+    "node": "Get Estado - Status Paciente",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Status Paciente V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "OuytUJCbjRc0OUmO",
+    "file": "workflows\\Ocullare\\tools_consulta\\definir_status_paciente_V6_2_1_ESTADO_OuytUJCbjRc0OUmO.json",
+    "node": "Salvar Estado - Status Paciente",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Status Paciente V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "sMqu8bBz7aQx17QJ",
+    "file": "workflows\\Ocullare\\tools_consulta\\preparar_resumo_V6_2_1_ESTADO_CARD_AJUSTADO_AGENDA_ESPECIAL_V4_CADASTRO_sMqu8bBz7aQx17QJ.json",
+    "node": "Get Estado - Resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Preparar Resumo V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "sMqu8bBz7aQx17QJ",
+    "file": "workflows\\Ocullare\\tools_consulta\\preparar_resumo_V6_2_1_ESTADO_CARD_AJUSTADO_AGENDA_ESPECIAL_V4_CADASTRO_sMqu8bBz7aQx17QJ.json",
+    "node": "Salvar Estado - Resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Preparar Resumo V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "sMqu8bBz7aQx17QJ",
+    "file": "workflows\\Ocullare\\tools_consulta\\preparar_resumo_V6_2_1_ESTADO_CARD_AJUSTADO_AGENDA_ESPECIAL_V4_CADASTRO_sMqu8bBz7aQx17QJ.json",
+    "node": "Criar card",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://api.wts.chat/crm/v1/panel/card",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/json",
+      "body": "={{ (() => {\n  const entrada = $('Entrada - Preparar Resumo V6').first().json;\n  const resposta = $('Processar Resumo V6.2').first().json.resposta;\n  const resumo = resposta.resumo ?? {};\n  const dadosTecnicos = resposta.dados_tecnicos ?? {};\n  const especial = resposta.transferencia_humana === true;\n\n  const description = especial\n    ? [\n        'SOLICITAÇÃO DE AGENDAMENTO — CONTINUIDADE PELA EQUIPE HUMANA',\n        `Paciente: ${resumo.paciente ?? ''}`,\n        `CPF: ${resumo.cpf_mascarado ?? ''}`,\n        ...(resumo.data_nascimento ? [`Nascimento: ${resumo.data_nascimento}`] : []),\n        `Especialidade: ${resumo.especialidade ?? ''}`,\n        `Médico: ${resumo.medico ?? ''}`,\n        `Modalidade: ${resumo.modalidade ?? ''}`,\n        `Convênio: ${resumo.convenio ?? 'Não se aplica'}`,\n        `Telefone: ${resumo.telefone ?? ''}`,\n        'Data/horário: não selecionados. A equipe humana deve verificar disponibilidade.'\n      ].join('\\n')\n    : [\n        `Paciente: ${resumo.paciente ?? ''}`,\n        `CPF: ${resumo.cpf_mascarado ?? ''}`,\n        `Especialidade: ${resumo.especialidade ?? ''}`,\n        `Médico: ${resumo.medico ?? ''}`,\n        `Data: ${resumo.data ?? ''}`,\n        `Horário: ${resumo.hora ?? ''}`,\n        `Modalidade: ${resumo.modalidade ?? ''}`,\n        `Convênio: ${resumo.convenio ?? 'Não se aplica'}`,\n        ...(resumo.valor ? [`Valor: ${resumo.valor}`] : []),\n        `Telefone: ${resumo.telefone ?? ''}`\n      ].join('\\n');\n\n  return JSON.stringify({\n    contactIds: [String(entrada.contactId ?? '').trim()].filter(Boolean),\n    sessionId: String(entrada.sessionId ?? '').trim() || null,\n    stepId: '8976bd31-dcc9-446a-999d-6f832bf9a755',\n    title: especial\n      ? `Agendamento Humano - ${String(resumo.medico ?? resumo.paciente ?? 'Polo Clinic')}`\n      : String(resumo.paciente ?? 'Agendamento Polo Clinic'),\n    description,\n    monetaryAmount: especial\n      ? (resumo.modalidade==='Particular'?400:null)\n      : (resumo.modalidade==='Particular'?400:null),\n    customFields: {\n      paciente: String(resumo.paciente ?? ''),\n      especialidade: String(resumo.especialidade ?? ''),\n      'm-dico': String(resumo.medico ?? ''),\n      data: String(resumo.data ?? ''),\n      hora: String(resumo.hora ?? ''),\n      modalidade: String(resumo.modalidade ?? ''),\n      'conv-nio': String(resumo.convenio ?? ''),\n      telefone: String(resumo.telefone ?? '')\n},\n    metadata: {\n      origem: 'ocullare_n8n',\n      modulo: 'consultas',\n      tipo: especial?'transferencia_humana_agenda_especial':'agendamento_consulta',\n      transferencia_humana: especial,\n      slot_id: dadosTecnicos.slot_id ?? null,\n      especialidade_id: dadosTecnicos.especialidade_id ?? null\n    }\n  });\n})() }}",
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "XPAQOvPqi0UwvuHr",
+    "file": "workflows\\Ocullare\\tools_consulta\\selecionar_slot_V6_2_1_ESTADO_XPAQOvPqi0UwvuHr.json",
+    "node": "Get Estado - Selecionar Slot",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Selecionar Slot V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "XPAQOvPqi0UwvuHr",
+    "file": "workflows\\Ocullare\\tools_consulta\\selecionar_slot_V6_2_1_ESTADO_XPAQOvPqi0UwvuHr.json",
+    "node": "Salvar Estado - Selecionar Slot",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Selecionar Slot V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "D4QsfsMSUgPaVWx0",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_agenda_disponivel_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_FILTRO_HORARIO_D4QsfsMSUgPaVWx0.json",
+    "node": "Get Estado - Agenda",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Agenda V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "D4QsfsMSUgPaVWx0",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_agenda_disponivel_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_FILTRO_HORARIO_D4QsfsMSUgPaVWx0.json",
+    "node": "GET - Slots V6",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/agenda/slots/disponiveis/?inicio=' + $json.inicio + '&fim=' + $json.fim + '&especialidade=' + $json.especialidade_id + '&medico=' + $json.medico_id }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "D4QsfsMSUgPaVWx0",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_agenda_disponivel_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_FILTRO_HORARIO_D4QsfsMSUgPaVWx0.json",
+    "node": "Salvar Estado - Agenda",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Agenda V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "8taIJfB2rSnkd1bP",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_convenios_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_8taIJfB2rSnkd1bP.json",
+    "node": "Get Estado - Convênios",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Convênios V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "8taIJfB2rSnkd1bP",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_convenios_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_8taIJfB2rSnkd1bP.json",
+    "node": "GET - Convênios V6",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "https://ocullare.ippolo.com.br/api/v1/convenios/?ordering=nome",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "8taIJfB2rSnkd1bP",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_convenios_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_8taIJfB2rSnkd1bP.json",
+    "node": "Salvar Estado - Convênios",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Convênios V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "bLUG8rpxJQmOAKTN",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_medicos_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_bLUG8rpxJQmOAKTN.json",
+    "node": "Get Estado - Médicos",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Médicos V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "bLUG8rpxJQmOAKTN",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_medicos_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_bLUG8rpxJQmOAKTN.json",
+    "node": "GET - Médicos V6",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/medicos/?especialidade=' + $json.especialidade_id + '&page_size=100&ordering=nome' }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "bLUG8rpxJQmOAKTN",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\consultar_medicos_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_bLUG8rpxJQmOAKTN.json",
+    "node": "Salvar Estado - Médicos",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Médicos V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "KjaxN8090XcVqPrb",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_KjaxN8090XcVqPrb.json",
+    "node": "Get Estado - Modalidade",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Modalidade V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "KjaxN8090XcVqPrb",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_KjaxN8090XcVqPrb.json",
+    "node": "Salvar Estado - Modalidade",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Modalidade V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "HBnKKDRs0BRifhBy",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_HBnKKDRs0BRifhBy.json",
+    "node": "Get Estado - Modalidade",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Modalidade V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "HBnKKDRs0BRifhBy",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_HBnKKDRs0BRifhBy.json",
+    "node": "Salvar Estado - Modalidade",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Modalidade V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "HBnKKDRs0BRifhBy",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_HBnKKDRs0BRifhBy.json",
+    "node": "GET - Convênios Transferência V6.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "https://ocullare.ippolo.com.br/api/v1/convenios/?ordering=nome",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "yv4Xir8LlDgvKCa2",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\preparar_resumo_V6_2_1_ESTADO_CARD_AJUSTADO_AGENDA_ESPECIAL_V2_yv4Xir8LlDgvKCa2.json",
+    "node": "Get Estado - Resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Preparar Resumo V6').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "yv4Xir8LlDgvKCa2",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\preparar_resumo_V6_2_1_ESTADO_CARD_AJUSTADO_AGENDA_ESPECIAL_V2_yv4Xir8LlDgvKCa2.json",
+    "node": "Salvar Estado - Resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:consulta:' + $('Entrada - Preparar Resumo V6').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "yv4Xir8LlDgvKCa2",
+    "file": "workflows\\Ocullare\\tools_consulta\\tools_consulta-29-08-2026\\preparar_resumo_V6_2_1_ESTADO_CARD_AJUSTADO_AGENDA_ESPECIAL_V2_yv4Xir8LlDgvKCa2.json",
+    "node": "Criar card",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://api.wts.chat/crm/v1/panel/card",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/json",
+      "body": "={{ (() => {\n  const entrada = $('Entrada - Preparar Resumo V6').first().json;\n  const resposta = $('Processar Resumo V6.2').first().json.resposta;\n  const resumo = resposta.resumo ?? {};\n  const dadosTecnicos = resposta.dados_tecnicos ?? {};\n  const especial = resposta.transferencia_humana === true;\n\n  const description = especial\n    ? [\n        'SOLICITAÇÃO DE AGENDAMENTO — CONTINUIDADE PELA EQUIPE HUMANA',\n        `Paciente/Contato: ${resumo.paciente ?? ''}`,\n        `Especialidade: ${resumo.especialidade ?? ''}`,\n        `Médico: ${resumo.medico ?? ''}`,\n        `Modalidade: ${resumo.modalidade ?? ''}`,\n        `Convênio: ${resumo.convenio ?? 'Não se aplica'}`,\n        `Telefone: ${resumo.telefone ?? ''}`,\n        'Data/horário: não selecionados. A equipe humana deve verificar disponibilidade.'\n      ].join('\\n')\n    : [\n        `Paciente: ${resumo.paciente ?? ''}`,\n        `CPF: ${resumo.cpf_mascarado ?? ''}`,\n        `Especialidade: ${resumo.especialidade ?? ''}`,\n        `Médico: ${resumo.medico ?? ''}`,\n        `Data: ${resumo.data ?? ''}`,\n        `Horário: ${resumo.hora ?? ''}`,\n        `Modalidade: ${resumo.modalidade ?? ''}`,\n        `Convênio: ${resumo.convenio ?? 'Não se aplica'}`,\n        `Valor: ${resumo.valor ?? ''}`,\n        `Telefone: ${resumo.telefone ?? ''}`\n      ].join('\\n');\n\n  return JSON.stringify({\n    contactIds: [String(entrada.contactId ?? '').trim()].filter(Boolean),\n    sessionId: String(entrada.sessionId ?? '').trim() || null,\n    stepId: '5f055601-2b64-48cb-9194-d9141ab71699',\n    title: especial\n      ? `Agendamento Humano - ${String(resumo.medico ?? resumo.paciente ?? 'Polo Clinic')}`\n      : String(resumo.paciente ?? 'Agendamento Polo Clinic'),\n    description,\n    monetaryAmount: especial\n      ? (resumo.modalidade==='Particular'?400:null)\n      : 400,\n    customFields: {\n      paciente: String(resumo.paciente ?? ''),\n      'especialidade-10': String(resumo.especialidade ?? ''),\n      medico: String(resumo.medico ?? ''),\n      'data-87': String(resumo.data ?? ''),\n      hora: String(resumo.hora ?? ''),\n      Modalidade: String(resumo.modalidade ?? ''),\n      'conv-nio-71': String(resumo.convenio ?? ''),\n      'telefone-61': String(resumo.telefone ?? '')\n    },\n    metadata: {\n      origem: 'ocullare_n8n',\n      modulo: 'consultas',\n      tipo: especial?'transferencia_humana_agenda_especial':'agendamento_consulta',\n      transferencia_humana: especial,\n      slot_id: dadosTecnicos.slot_id ?? null,\n      especialidade_id: dadosTecnicos.especialidade_id ?? null\n    }\n  });\n})() }}",
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "8sjT4bqrMMOFE39L",
+    "file": "workflows\\Ocullare\\tools_consulta\\verificar_convenio_OCULLARE_V1_SOMENTE_LEITURA_8sjT4bqrMMOFE39L.json",
+    "node": "GET - Convênios Somente Leitura",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "https://ocullare.ippolo.com.br/api/v1/convenios/?ordering=nome",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "dS2DshBoVQbmKVje",
+    "file": "workflows\\Ocullare\\tools_exame\\cadastrar_paciente_exame_EX_V1_3_dS2DshBoVQbmKVje.json",
+    "node": "Get Estado - Cadastro Paciente Exame EX1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Cadastro Paciente Exame EX1.2').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "dS2DshBoVQbmKVje",
+    "file": "workflows\\Ocullare\\tools_exame\\cadastrar_paciente_exame_EX_V1_3_dS2DshBoVQbmKVje.json",
+    "node": "POST - Cadastrar Paciente Exame EX1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://ocullare.ippolo.com.br/api/v1/pacientes/",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ $json.payload }}",
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "dS2DshBoVQbmKVje",
+    "file": "workflows\\Ocullare\\tools_exame\\cadastrar_paciente_exame_EX_V1_3_dS2DshBoVQbmKVje.json",
+    "node": "Salvar Estado - Cadastro Paciente Exame EX1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Cadastro Paciente Exame EX1.2').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "2yn0ea2Nj3HkO5m1",
+    "file": "workflows\\Ocullare\\tools_exame\\consultar_exames_EX_V1_1_2yn0ea2Nj3HkO5m1.json",
+    "node": "Get Estado - Exames EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Consultar Exames EX1').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "2yn0ea2Nj3HkO5m1",
+    "file": "workflows\\Ocullare\\tools_exame\\consultar_exames_EX_V1_1_2yn0ea2Nj3HkO5m1.json",
+    "node": "GET - Exames EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ $json.url }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "2yn0ea2Nj3HkO5m1",
+    "file": "workflows\\Ocullare\\tools_exame\\consultar_exames_EX_V1_1_2yn0ea2Nj3HkO5m1.json",
+    "node": "Salvar Estado - Exames EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Consultar Exames EX1').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "Bs0GUUvzcvmYmM0u",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_data_exame_EX_V1_2_Bs0GUUvzcvmYmM0u.json",
+    "node": "Get Estado - Data Exame EX1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Data Exame EX1.2').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "Bs0GUUvzcvmYmM0u",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_data_exame_EX_V1_2_Bs0GUUvzcvmYmM0u.json",
+    "node": "Salvar Estado - Data Exame EX1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Data Exame EX1.2').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "bwcsew4z3bg79fcs",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_modalidade_exame_EX_V1_5_CADASTRO_ANTECIPADO_bwcsew4z3bg79fcs.json",
+    "node": "Get Estado - Modalidade Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Modalidade Exame EX1').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "bwcsew4z3bg79fcs",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_modalidade_exame_EX_V1_5_CADASTRO_ANTECIPADO_bwcsew4z3bg79fcs.json",
+    "node": "GET - Convênios Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "https://ocullare.ippolo.com.br/api/v1/convenios/?ordering=nome",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "bwcsew4z3bg79fcs",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_modalidade_exame_EX_V1_5_CADASTRO_ANTECIPADO_bwcsew4z3bg79fcs.json",
+    "node": "Salvar Estado - Modalidade Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Modalidade Exame EX1').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "yYKMHR98oKh02Zqu",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_pedido_medico_EX_V1_yYKMHR98oKh02Zqu.json",
+    "node": "Get Estado - Pedido Médico EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Pedido Médico EX1').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "yYKMHR98oKh02Zqu",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_pedido_medico_EX_V1_yYKMHR98oKh02Zqu.json",
+    "node": "Salvar Estado - Pedido Médico EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Pedido Médico EX1').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "qQcC99sH1ViBx4NC",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_preferencias_exame_EX_V1_qQcC99sH1ViBx4NC.json",
+    "node": "Get Estado - Preferência Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Preferência Exame EX1').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "qQcC99sH1ViBx4NC",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_preferencias_exame_EX_V1_qQcC99sH1ViBx4NC.json",
+    "node": "Salvar Estado - Preferência Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Preferência Exame EX1').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "uz6qIrwPMh1djlPd",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_status_paciente_exame_EX_V1_uz6qIrwPMh1djlPd.json",
+    "node": "Get Estado - Status Paciente Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Status Paciente Exame EX1').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "uz6qIrwPMh1djlPd",
+    "file": "workflows\\Ocullare\\tools_exame\\definir_status_paciente_exame_EX_V1_uz6qIrwPMh1djlPd.json",
+    "node": "Salvar Estado - Status Paciente Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Status Paciente Exame EX1').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "me3xgJn6L3v9gsQA",
+    "file": "workflows\\Ocullare\\tools_exame\\preparar_resumo_exame_EX_V1_3_me3xgJn6L3v9gsQA.json",
+    "node": "Get Estado - Resumo Exame EX1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Resumo Exame EX1.2').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "me3xgJn6L3v9gsQA",
+    "file": "workflows\\Ocullare\\tools_exame\\preparar_resumo_exame_EX_V1_3_me3xgJn6L3v9gsQA.json",
+    "node": "Salvar Estado - Resumo Exame EX1.2",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Resumo Exame EX1.2').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "mtkDJrApW7lYdPN9",
+    "file": "workflows\\Ocullare\\tools_exame\\registrar_indicacao_exame_EX_V1_mtkDJrApW7lYdPN9.json",
+    "node": "Get Estado - Indicação EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Indicação Clínica EX1').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "mtkDJrApW7lYdPN9",
+    "file": "workflows\\Ocullare\\tools_exame\\registrar_indicacao_exame_EX_V1_mtkDJrApW7lYdPN9.json",
+    "node": "Salvar Estado - Indicação EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Indicação Clínica EX1').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "UViQxg3LPpMVC8PO",
+    "file": "workflows\\Ocullare\\tools_exame\\selecionar_convenio_exame_EX_V1_2_UViQxg3LPpMVC8PO.json",
+    "node": "Get Estado - Convênio Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Convênio Exame EX1').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "UViQxg3LPpMVC8PO",
+    "file": "workflows\\Ocullare\\tools_exame\\selecionar_convenio_exame_EX_V1_2_UViQxg3LPpMVC8PO.json",
+    "node": "Salvar Estado - Convênio Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Convênio Exame EX1').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "ltFuhZeWCeuHeRFT",
+    "file": "workflows\\Ocullare\\tools_exame\\selecionar_convenio_exame_EX_V1_5_CADASTRO_ANTECIPADO_ltFuhZeWCeuHeRFT.json",
+    "node": "Get Estado - Convênio Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Convênio Exame EX1').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "ltFuhZeWCeuHeRFT",
+    "file": "workflows\\Ocullare\\tools_exame\\selecionar_convenio_exame_EX_V1_5_CADASTRO_ANTECIPADO_ltFuhZeWCeuHeRFT.json",
+    "node": "Salvar Estado - Convênio Exame EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Convênio Exame EX1').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "ui3FY1pTAhyAPcjb",
+    "file": "workflows\\Ocullare\\tools_exame\\selecionar_exames_EX_V1_ui3FY1pTAhyAPcjb.json",
+    "node": "Get Estado - Seleção Exames EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Selecionar Exames EX1').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "ui3FY1pTAhyAPcjb",
+    "file": "workflows\\Ocullare\\tools_exame\\selecionar_exames_EX_V1_ui3FY1pTAhyAPcjb.json",
+    "node": "Salvar Estado - Seleção Exames EX1",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Selecionar Exames EX1').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "0KgilJgC81kUVFUU",
+    "file": "workflows\\Ocullare\\tools_exame\\validar_cadastrar_paciente_exame_EX_V1_5_0KgilJgC81kUVFUU.json",
+    "node": "Get Estado - Paciente Exame EX1.5",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "get",
+      "propertyName": "stateRaw",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Validar/Cadastrar Paciente Exame EX1.5').first().json.sessionId }}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "0KgilJgC81kUVFUU",
+    "file": "workflows\\Ocullare\\tools_exame\\validar_cadastrar_paciente_exame_EX_V1_5_0KgilJgC81kUVFUU.json",
+    "node": "GET - Localizar Paciente Exame EX1.5",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "url": "={{ 'https://ocullare.ippolo.com.br/api/v1/pacientes/localizar/?cpf=' + $('Preparar Dados Paciente Exame EX1.5').first().json.cpf }}",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "0KgilJgC81kUVFUU",
+    "file": "workflows\\Ocullare\\tools_exame\\validar_cadastrar_paciente_exame_EX_V1_5_0KgilJgC81kUVFUU.json",
+    "node": "POST - Cadastrar Paciente Exame EX1.5",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "https://ocullare.ippolo.com.br/api/v1/pacientes/",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ $('Processar Localização Paciente Exame EX1.5').first().json.payload }}",
+      "options": {
+        "response": {
+          "response": {
+            "fullResponse": true,
+            "neverError": true,
+            "responseFormat": "json"
+          }
+        },
+        "timeout": 15000
+      }
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "0KgilJgC81kUVFUU",
+    "file": "workflows\\Ocullare\\tools_exame\\validar_cadastrar_paciente_exame_EX_V1_5_0KgilJgC81kUVFUU.json",
+    "node": "Salvar Estado - Paciente Exame EX1.5",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.redis",
+    "parameters": {
+      "operation": "set",
+      "key": "={{ 'ocullare:exames:' + $('Entrada - Validar/Cadastrar Paciente Exame EX1.5').first().json.sessionId }}",
+      "value": "={{ JSON.stringify($json.state) }}"
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "redis"
+    ]
+  },
+  {
+    "workflow": "GVEighVcvXTFbrlE",
+    "file": "workflows\\Ocullare\\toolsTranfer\\atribuirConculta_GVEighVcvXTFbrlE.json",
+    "node": "salvar nota de resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('dadosContato').item.json.sessionid }}/note",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={\n  \"text\": {{ JSON.stringify($('dadosContato').item.json.resumo) }}\n}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "GVEighVcvXTFbrlE",
+    "file": "workflows\\Ocullare\\toolsTranfer\\atribuirConculta_GVEighVcvXTFbrlE.json",
+    "node": "transfer_sem_prefer",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "PUT",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $json.sessionId }} /transfer",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={ \"type\": \"DEPARTMENT\", \"newDepartmentId\": \"4859438c-f8f2-4aea-9078-088879872cff\", \"options\": { \"stopBotInExecution\": false } } ",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "T01X9Brg2w4q2vJ5",
+    "file": "workflows\\Ocullare\\toolsTranfer\\atribuirExame_T01X9Brg2w4q2vJ5.json",
+    "node": "salvar nota de resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('dadosContato').item.json.sessionid }}/note",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={\n  \"text\": {{ JSON.stringify($('dadosContato').item.json.resumo) }}\n}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "T01X9Brg2w4q2vJ5",
+    "file": "workflows\\Ocullare\\toolsTranfer\\atribuirExame_T01X9Brg2w4q2vJ5.json",
+    "node": "transfer_sem_prefer",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "PUT",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $json.sessionId }} /transfer",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={ \"type\": \"DEPARTMENT\", \"newDepartmentId\": \"f1f2f400-dc5c-412e-9a5c-93c24bbe8a75\", \"options\": { \"stopBotInExecution\": false } } ",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "RVfZ99gU7hzVvDCY",
+    "file": "workflows\\Ocullare\\toolsTranfer\\atribuirReagendamento_RVfZ99gU7hzVvDCY.json",
+    "node": "salvar nota de resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('dadosContato').item.json.sessionid }}/note",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={\n  \"text\": {{ JSON.stringify($('dadosContato').item.json.resumo) }}\n}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "RVfZ99gU7hzVvDCY",
+    "file": "workflows\\Ocullare\\toolsTranfer\\atribuirReagendamento_RVfZ99gU7hzVvDCY.json",
+    "node": "transfer_sem_prefer",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "PUT",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $json.sessionId }} /transfer",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={ \"type\": \"DEPARTMENT\", \"newDepartmentId\": \"d71c0cb3-dc45-42af-bdae-5bf72c1e1ce6\", \"options\": { \"stopBotInExecution\": false } } ",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "PqJHByx3n3FrVhcm",
+    "file": "workflows\\Ocullare\\toolsTranfer\\atribuirUrgencia_PqJHByx3n3FrVhcm.json",
+    "node": "transfer_recuperacao",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "PUT",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $json.sessionId }} /transfer",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={ \"type\": \"DEPARTMENT\", \"newDepartmentId\": \"4d5c7cf5-0f1f-4092-9ae4-1da924a9ade5\", \"options\": { \"stopBotInExecution\": false } } ",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "PqJHByx3n3FrVhcm",
+    "file": "workflows\\Ocullare\\toolsTranfer\\atribuirUrgencia_PqJHByx3n3FrVhcm.json",
+    "node": "salvar nota de resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('dadosContato').item.json.sessionid }}/note",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={\n  \"text\": {{ JSON.stringify($('dadosContato').item.json.resumo) }}\n}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "ShWdfWUlRMTkeQej",
+    "file": "workflows\\Ocullare\\toolsTranfer\\EquipeAdministrativo_ShWdfWUlRMTkeQej.json",
+    "node": "transfer_recuperacao",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "PUT",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $json.sessionId }} /transfer",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={ \"type\": \"DEPARTMENT\", \"newDepartmentId\": \"3ad122f2-2e92-4080-803b-1e4ee34f4b51\", \"options\": { \"stopBotInExecution\": false } } ",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "ShWdfWUlRMTkeQej",
+    "file": "workflows\\Ocullare\\toolsTranfer\\EquipeAdministrativo_ShWdfWUlRMTkeQej.json",
+    "node": "salvar nota de resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('dadosContato').item.json.sessionid }}/note",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={\n  \"text\": {{ JSON.stringify($('dadosContato').item.json.resumo) }}\n}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "KQtZDrQoxpMhrOFJ",
+    "file": "workflows\\Ocullare\\toolsTranfer\\EquipeAgendaEspecial_KQtZDrQoxpMhrOFJ.json",
+    "node": "salvar nota de resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('dadosContato').item.json.sessionid }}/note",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={\n  \"text\": {{ JSON.stringify($('dadosContato').item.json.resumo) }}\n}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "KQtZDrQoxpMhrOFJ",
+    "file": "workflows\\Ocullare\\toolsTranfer\\EquipeAgendaEspecial_KQtZDrQoxpMhrOFJ.json",
+    "node": "transfer_sem_prefer",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "PUT",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $json.sessionId }} /transfer",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={ \"type\": \"DEPARTMENT\", \"newDepartmentId\": \"5d5a7884-37b3-41fe-a6aa-c10809810cb7\", \"options\": { \"stopBotInExecution\": false } } ",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "pFJj2VpwBfTU1Bn7",
+    "file": "workflows\\Ocullare\\toolsTranfer\\EquipeCirurgia_pFJj2VpwBfTU1Bn7.json",
+    "node": "transfer_recuperacao",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "PUT",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $json.sessionId }} /transfer",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={ \"type\": \"DEPARTMENT\", \"newDepartmentId\": \"7fe5273b-59d2-483c-94b0-0d2b01ee6b3c\", \"options\": { \"stopBotInExecution\": false } } ",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "pFJj2VpwBfTU1Bn7",
+    "file": "workflows\\Ocullare\\toolsTranfer\\EquipeCirurgia_pFJj2VpwBfTU1Bn7.json",
+    "node": "salvar nota de resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('dadosContato').item.json.sessionid }}/note",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={\n  \"text\": {{ JSON.stringify($('dadosContato').item.json.resumo) }}\n}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "g83dosoN6CiRvN9I",
+    "file": "workflows\\Ocullare\\toolsTranfer\\EquipeLentesContato_g83dosoN6CiRvN9I.json",
+    "node": "transfer_recuperacao",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "PUT",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $json.sessionId }} /transfer",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={ \"type\": \"DEPARTMENT\", \"newDepartmentId\": \"bdbb79d1-3d93-41ee-b2d1-7132f879a667\", \"options\": { \"stopBotInExecution\": false } } ",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "g83dosoN6CiRvN9I",
+    "file": "workflows\\Ocullare\\toolsTranfer\\EquipeLentesContato_g83dosoN6CiRvN9I.json",
+    "node": "salvar nota de resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('dadosContato').item.json.sessionid }}/note",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={\n  \"text\": {{ JSON.stringify($('dadosContato').item.json.resumo) }}\n}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "kECeocSKUogtzJa0",
+    "file": "workflows\\Ocullare\\toolsTranfer\\EquipeSemPrefer_kECeocSKUogtzJa0.json",
+    "node": "salvar nota de resumo",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "POST",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $('dadosContato').item.json.sessionid }}/note",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={\n  \"text\": {{ JSON.stringify($('dadosContato').item.json.resumo) }}\n}",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  },
+  {
+    "workflow": "kECeocSKUogtzJa0",
+    "file": "workflows\\Ocullare\\toolsTranfer\\EquipeSemPrefer_kECeocSKUogtzJa0.json",
+    "node": "transfer_sem_prefer",
+    "status": "potentially_reachable",
+    "type": "n8n-nodes-base.httpRequest",
+    "parameters": {
+      "method": "PUT",
+      "url": "=https://api.wts.chat/chat/v1/session/{{ $json.sessionId }} /transfer",
+      "authentication": "genericCredentialType",
+      "genericAuthType": "httpHeaderAuth",
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "contentType": "raw",
+      "rawContentType": "application/*+json",
+      "body": "={ \"type\": \"DEPARTMENT\", \"newDepartmentId\": \"53e68db4-daf1-439f-accb-b9ed21862107\", \"options\": { \"stopBotInExecution\": false } } ",
+      "options": {}
+    },
+    "errorHandling": {},
+    "credentialTypes": [
+      "httpHeaderAuth"
+    ]
+  }
+]

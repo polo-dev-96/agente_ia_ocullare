@@ -20,8 +20,10 @@ test('preparação e resultado reproduzem o workflow original para tentativas v�
   const prepare = new Function('$', '$json', prepareCode) as (lookup: () => unknown, json: unknown) => {json: Record<string, unknown>}[];
   const processBooking = new Function('$', '$json', processCode) as (lookup: () => unknown, json: unknown) => {json: Record<string, unknown>}[];
   const original = prepare(() => ({ first: () => ({ json: { sessionId: 's1' } }) }), { stateRaw: structuredClone(base) })[0]!.json;
+  original.valor = '450.00';
   const actual = prepararAgendamento(base, 's1', true);
   assert.deepEqual(actual, original);
+  assert.equal(prepararAgendamento({ ...base, modalidade: 'convenio', convenio: { id: 5 } }, 's1', true).valor, '400.00');
   for (const api of [{ statusCode: 201, body: { consulta: { id: 8 }, idempotente: false } }, { statusCode: 409, body: { code: 'slot_indisponivel' } },
     { statusCode: 409, body: { code: 'agendamento_em_processamento' } }, { statusCode: 409, body: { code: 'idempotency_key_reutilizada' } }, { statusCode: 503, body: {} }]) {
     const expected = processBooking(() => ({ first: () => ({ json: structuredClone(original) }) }), api)[0]!.json;

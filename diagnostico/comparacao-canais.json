@@ -1,0 +1,718 @@
+{
+  "nodes": [
+    {
+      "node": "Call 'atribuirExame'",
+      "fixo": {
+        "name": "Call 'atribuirExame'",
+        "id": "30f19118-0f1e-4650-89ca-c6445bac4b90",
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "T01X9Brg2w4q2vJ5",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/T01X9Brg2w4q2vJ5",
+            "cachedResultName": "atribuirExame"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Nome": "={{ $('Dados_contato').first().json.Nome }}",
+              "telefone": "={{ $('Dados_contato').first().json.telefone }}",
+              "sessionid": "={{ $('Dados_contato').first().json.sessionId }}",
+              "resumo": "=\n{{ (() => {\n  const s = $('Processar Pré-Agendamento Direto V1.2').first().json.state;\n\n  return [\n    'Pré-agendamento de exame registrado',\n    'Solicitação: ' + (s.pre_agendamento?.id ?? 'Não informada'),\n    'Paciente: ' + (s.paciente?.nome ?? ''),\n    'Exames: ' + (s.exames ?? []).map(e => e.nome).join(', '),\n    'Modalidade: ' + (s.modalidade ?? ''),\n    'Convênio: ' + (s.convenio?.nome ?? 'Não se aplica'),\n    'Pedido médico: ' + (s.pedido_medico === true ? 'Sim' : 'Não'),\n    'Data preferencial: ' + (s.preferencias?.data_preferencial ?? ''),\n    'Status: aguardando análise da equipe'\n  ].join('\\n');\n})() }}\n",
+              "contactId": "={{ $('Webhook').first().json.body.contact.id }}",
+              "tag": "exame"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Nome",
+                "displayName": "Nome",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string",
+                "removed": false
+              },
+              {
+                "id": "telefone",
+                "displayName": "telefone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string",
+                "removed": false
+              },
+              {
+                "id": "sessionid",
+                "displayName": "sessionid",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string",
+                "removed": false
+              },
+              {
+                "id": "resumo",
+                "displayName": "resumo",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string",
+                "removed": false
+              },
+              {
+                "id": "tag",
+                "displayName": "tag",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string",
+                "removed": false
+              },
+              {
+                "id": "contactId",
+                "displayName": "contactId",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string",
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "dcb22415ea7be74ca8ccc528696d2727f95aad0a76a26d665be404ebc18d8fbf"
+      },
+      "movel": null
+    },
+    {
+      "node": "Envia para Chatbot",
+      "fixo": {
+        "name": "Envia para Chatbot",
+        "id": "441e37ed-66f1-43dd-8eed-6e0acca755e8",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.wts.chat/chat/v1/chatbot/send",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "raw",
+          "rawContentType": "application/json",
+          "body": "={{ JSON.stringify({ botKey: '[SEGREDO OMITIDO]', to: String($('Webhook').first().json.body.contact['display-phonenumber'] ?? '').trim(), sessionId: String($('Webhook').first().json.body.session?.id ?? $('Webhook').first().json.body.sessionId ?? '').trim(), from: '[REMETENTE DO CANAL]', options: { skipIfBotInExecution: true, skipIfInProgress: true, forceStartSession: false } }) }}",
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "9367fd2135133d05945e84acb88c53d60ce516bb1933d271fe6bfe08e3d43fc6"
+      },
+      "movel": {
+        "name": "Envia para Chatbot",
+        "id": "061678e2-4333-4b61-8cbb-ca075a1f19d6",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.wts.chat/chat/v1/chatbot/send",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "raw",
+          "rawContentType": "application/json",
+          "body": "={{ JSON.stringify({ botKey: '[SEGREDO OMITIDO]', to: String($('Webhook').first().json.body.contact['display-phonenumber'] ?? '').trim(), sessionId: String($('Webhook').first().json.body.session?.id ?? $('Webhook').first().json.body.sessionId ?? '').trim(), from: '[REMETENTE DO CANAL]', options: { skipIfBotInExecution: true, skipIfInProgress: true, forceStartSession: false } }) }}",
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "61811751a1db4d13a4ce97581ee682d073c1406b7029d6718b15bd3fc79da97d"
+      }
+    },
+    {
+      "node": "Webhook",
+      "fixo": {
+        "name": "Webhook",
+        "id": "a3c61017-8976-4442-ac2a-f03ac835a7c0",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "[CAMINHO WEBHOOK OMITIDO]",
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "6730f0f8f866452a705731fd648622848e4688cd1e8338a011f4e05393089015"
+      },
+      "movel": {
+        "name": "Webhook",
+        "id": "d5a0aa0f-8f5e-4990-ae29-1fedb1adafec",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "status": "potentially_reachable",
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "[CAMINHO WEBHOOK OMITIDO]",
+          "options": {}
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "18e37edda05dfd6fdcafaf2681b81cda6b4b1ec7cca226d6a11d8dd5677625f0"
+      }
+    },
+    {
+      "node": "atribuirAtendimento1",
+      "fixo": null,
+      "movel": {
+        "name": "atribuirAtendimento1",
+        "id": "4852922e-1db9-4212-b89b-b328bce094bb",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "description": "\nEncaminha para atendimento humano os pacientes que escolheram\nDra. Afra Bernardes ou Dra. Livia Adnet Doné.\n\nExecutar somente após modalidade e convênio (quando aplicável)\nvalidados, paciente localizado ou cadastrado e retorno de\npreparar_resumo com status=resumo_transferencia_pronto,\ntransferir_agora=true e cadastro_pendente=false.\n\nNão utilizar para pacientes sem preferência médica nem para\nconsultas já confirmadas na agenda automática.\n",
+          "workflowId": {
+            "__rl": true,
+            "value": "KQtZDrQoxpMhrOFJ",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/KQtZDrQoxpMhrOFJ",
+            "cachedResultName": "EquipeAgendaEspecial"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Nome": "={{ $('Dados_contato').first().json.Nome }}",
+              "telefone": "={{ $('Dados_contato').first().json.telefone }}",
+              "sessionid": "={{ $('Dados_contato').first().json.sessionId }}",
+              "resumo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('resumo', `Este campo ira armazenar um resumo da dificuldade que o cliente teve durante o atendimento com a IA`, 'string') }}",
+              "contactId": "={{ $('Webhook').first().json.body.contact.id }}",
+              "tag": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tag', ``, 'string') }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Nome",
+                "displayName": "Nome",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "telefone",
+                "displayName": "telefone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "sessionid",
+                "displayName": "sessionid",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "resumo",
+                "displayName": "resumo",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "tag",
+                "displayName": "tag",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "contactId",
+                "displayName": "contactId",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "1cb1a3523062fd846ac709afd57eacb3c281d898a011d518b0dc0f31a01ff167"
+      }
+    },
+    {
+      "node": "atribuirConculta",
+      "fixo": {
+        "name": "atribuirConculta",
+        "id": "4cbb8911-29e5-4877-b2be-bef69e1d5109",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "description": "Encaminha para a equipe consulta\n",
+          "workflowId": {
+            "__rl": true,
+            "value": "GVEighVcvXTFbrlE",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/GVEighVcvXTFbrlE",
+            "cachedResultName": "atribuirConculta"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Nome": "={{ $('Dados_contato').first().json.Nome }}",
+              "telefone": "={{ $('Dados_contato').first().json.telefone }}",
+              "sessionid": "={{ $('Dados_contato').first().json.sessionId }}",
+              "resumo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('resumo', `Este campo ira armazenar um resumo da dificuldade que o cliente teve durante o atendimento com a IA`, 'string') }}",
+              "contactId": "={{ $('Webhook').first().json.body.contact.id }}",
+              "tag": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tag', ``, 'string') }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Nome",
+                "displayName": "Nome",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "telefone",
+                "displayName": "telefone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "sessionid",
+                "displayName": "sessionid",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "resumo",
+                "displayName": "resumo",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "tag",
+                "displayName": "tag",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "contactId",
+                "displayName": "contactId",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "03a4d609cbc732102f2ac627f19746c402b409c0d803308973d8ec7e809b730b"
+      },
+      "movel": null
+    },
+    {
+      "node": "atribuirReagendamento",
+      "fixo": {
+        "name": "atribuirReagendamento",
+        "id": "b6053295-b0f3-40f7-8ad1-b63906c017c6",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "description": "Encaminha atendimento para a equipe de reagendamento",
+          "workflowId": {
+            "__rl": true,
+            "value": "RVfZ99gU7hzVvDCY",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/RVfZ99gU7hzVvDCY",
+            "cachedResultName": "atribuirReagendamento"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Nome": "={{ $('Dados_contato').first().json.Nome }}",
+              "telefone": "={{ $('Dados_contato').first().json.telefone }}",
+              "sessionid": "={{ $('Dados_contato').first().json.sessionId }}",
+              "resumo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('resumo', `Este campo ira armazenar um resumo da dificuldade que o cliente teve durante o atendimento com a IA`, 'string') }}",
+              "contactId": "={{ $('Webhook').first().json.body.contact.id }}",
+              "tag": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tag', ``, 'string') }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Nome",
+                "displayName": "Nome",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "telefone",
+                "displayName": "telefone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "sessionid",
+                "displayName": "sessionid",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "resumo",
+                "displayName": "resumo",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "tag",
+                "displayName": "tag",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "contactId",
+                "displayName": "contactId",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "7052054726fc8f7c1807708cfec1865bd22671c38e6545372fe2588bd20d94fd"
+      },
+      "movel": null
+    },
+    {
+      "node": "atribuirUrgencia2",
+      "fixo": {
+        "name": "atribuirUrgencia2",
+        "id": "191e759c-c2ea-4994-898c-7c48ed2455d1",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "status": "potentially_reachable",
+        "parameters": {
+          "description": "Encaminha para a equipe lente de contatos",
+          "workflowId": {
+            "__rl": true,
+            "value": "PqJHByx3n3FrVhcm",
+            "mode": "list",
+            "cachedResultUrl": "/workflow/PqJHByx3n3FrVhcm",
+            "cachedResultName": "atribuirUrgencia"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Nome": "={{ $('Dados_contato').first().json.Nome }}",
+              "telefone": "={{ $('Dados_contato').first().json.telefone }}\n",
+              "sessionid": "={{ $('Dados_contato').first().json.sessionId }}",
+              "resumo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('resumo', `Este campo ira armazenar um resumo da dificuldade que o cliente teve durante o atendimento com a IA`, 'string') }}",
+              "tag": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tag', ``, 'string') }}",
+              "contactId": "={{ $('Webhook').first().json.body.contact.id }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Nome",
+                "displayName": "Nome",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "telefone",
+                "displayName": "telefone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "sessionid",
+                "displayName": "sessionid",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "resumo",
+                "displayName": "resumo",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "tag",
+                "displayName": "tag",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              },
+              {
+                "id": "contactId",
+                "displayName": "contactId",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "canBeUsedToMatch": true,
+                "type": "string"
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          }
+        },
+        "errorHandling": {},
+        "credentialTypes": [],
+        "sha256_parameters_original": "9438f6cf8e3cbb1b893609f271d9686d06bcfa970662d48800693017c0b62820"
+      },
+      "movel": null
+    },
+    {
+      "node": "sendMsg",
+      "fixo": {
+        "name": "sendMsg",
+        "id": "a4d19dd6-ebf2-4f30-a88a-7c6121c601a8",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.wts.chat/chat/v1/message/send",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "raw",
+          "rawContentType": "application/json",
+          "body": "={{ JSON.stringify({ body: { text: String($json.output ?? '').replaceAll('**','*') }, from: '[REMETENTE DO CANAL]', to: String($json.destinatario_whatsapp ?? '').trim() }) }}",
+          "options": {}
+        },
+        "errorHandling": {
+          "retryOnFail": true
+        },
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "54b6ff37a5f2c87cd4028812e378c95214d745a5217e92160f52b9c932dc79c0"
+      },
+      "movel": {
+        "name": "sendMsg",
+        "id": "104d4b48-d703-4f46-9f5d-3a11769712d0",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "status": "potentially_reachable",
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.wts.chat/chat/v1/message/send",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "raw",
+          "rawContentType": "application/json",
+          "body": "={{ JSON.stringify({ body: { text: String($json.output ?? '').replaceAll('**','*') }, from: '[REMETENTE DO CANAL]', to: String($json.destinatario_whatsapp ?? '').trim() }) }}",
+          "options": {}
+        },
+        "errorHandling": {
+          "retryOnFail": true
+        },
+        "credentialTypes": [
+          "httpHeaderAuth"
+        ],
+        "sha256_parameters_original": "422cd74b16c79ab74e196d327c5db046e9ed87416c8287e1e96d85aa49b73793"
+      }
+    }
+  ],
+  "edges_only_fixo": [
+    {
+      "source": "Criar card - Pré-agendamento Exame",
+      "kind": "main",
+      "output": 0,
+      "target": "Call 'atribuirExame'",
+      "input": 0
+    },
+    {
+      "source": "atribuirAtendimento",
+      "kind": "ai_tool",
+      "output": 0,
+      "target": "AI Agent - Exames",
+      "input": 0
+    },
+    {
+      "source": "atribuirUrgencia2",
+      "kind": "ai_tool",
+      "output": 0,
+      "target": "AI Agent",
+      "input": 0
+    },
+    {
+      "source": "atribuirConculta",
+      "kind": "ai_tool",
+      "output": 0,
+      "target": "AI Agent",
+      "input": 0
+    },
+    {
+      "source": "Call 'atribuirExame'",
+      "kind": "main",
+      "output": 0,
+      "target": "Restaurar saída após Card Exame",
+      "input": 0
+    },
+    {
+      "source": "atribuirReagendamento",
+      "kind": "ai_tool",
+      "output": 0,
+      "target": "AI Agent",
+      "input": 0
+    }
+  ],
+  "edges_only_movel": [
+    {
+      "source": "Criar card - Pré-agendamento Exame",
+      "kind": "main",
+      "output": 0,
+      "target": "Restaurar saída após Card Exame",
+      "input": 0
+    },
+    {
+      "source": "atribuirAtendimento1",
+      "kind": "ai_tool",
+      "output": 0,
+      "target": "AI Agent",
+      "input": 0
+    },
+    {
+      "source": "atribuirAtendimento1",
+      "kind": "ai_tool",
+      "output": 0,
+      "target": "AI Agent - Exames",
+      "input": 0
+    }
+  ]
+}

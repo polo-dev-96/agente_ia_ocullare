@@ -7,6 +7,7 @@ import type { BookingPreparation } from './agendar-consulta.js';
 export interface ClinicEffects {
   registerPatient(prepared: PatientPreparation): Promise<ApiResult>;
   bookConsultation(prepared: BookingPreparation): Promise<ApiResult>;
+  preScheduleExam?(payload: Record<string, unknown>, sessionScope: string): Promise<ApiResult>;
 }
 export interface EffectJournal {
   execute(key: string, request: unknown, action: () => Promise<ApiResult>): Promise<ApiResult>;
@@ -68,5 +69,9 @@ export class OcullareClinicEffects implements ClinicEffects {
     const body = { paciente_id: p.paciente_id, especialidade_id: p.especialidade_id, convenio_id: p.convenio_id, procedimento_id: p.procedimento_id,
       telefone: p.telefone, valor: p.valor, observacao: p.observacao };
     return this.journal.execute(`booking:${hash(p.idempotency_key)}`, { slot_id: p.slot_id, body }, () => this.post(`agenda/slots/${p.slot_id}/agendar/`, body, p.idempotency_key));
+  }
+  async preScheduleExam(payload: Record<string, unknown>, sessionScope: string): Promise<ApiResult> {
+    if (!sessionScope || !Number.isInteger(Number(payload.paciente_id)) || Number(payload.paciente_id) <= 0 || !Array.isArray(payload.exames) || !payload.exames.length) throw new Error('invalid_exam_preparation');
+    return this.journal.execute(`exam:${hash([sessionScope, payload])}`, payload, () => this.post('pre-agendamentos/exames/', payload));
   }
 }

@@ -1,4 +1,5 @@
 import type { AgentTurn, ModelAdapter, TranscriptItem } from './main-agent.js';
+import { setTimeout as delay } from 'node:timers/promises';
 
 /** Uma instância por turno. Apenas injetada em simulações; não é ativada pelo servidor. */
 export class OpenAIResponsesModel implements ModelAdapter {
@@ -25,12 +26,9 @@ export class OpenAIResponsesModel implements ModelAdapter {
         this.items.push({ type: 'function_call_output', call_id: this.pendingCall, output: last.text });
         this.pendingCall = null;
       }
-      const response = await this.fetcher('https://api.openai.com/v1/responses', {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(this.timeoutMs),
-        headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ model: this.model, ...(this.model === 'gpt-6-luna' ? { reasoning: { effort: 'none' } } : {}), instructions: input.system, input: this.items, store: false, parallel_tool_calls: false,
-          ...(input.forceTool ? { tool_choice: { type: 'function', name: input.forceTool } } : {}), tools: input.tools.map(tool => ({ type: 'function', name: tool.name, description: tool.description, parameters: tool.parameters, strict: true })) })
-      });
+      const body = JSON.stringify({ model: this.model, ...(this.model === 'gpt-6-luna' ? { reasoning: { effort: 'none' } } : {}), instructions: input.system, input: this.items, store: false, parallel_tool_calls: false,
+        ...(input.forceTool ? { tool_choice: { type: 'function', name: input.forceTool } } : {}), tools: input.tools.map(tool => ({ type: 'function', name: tool.name, description: tool.description, parameters: tool.parameters, strict: true })) });
+      const response = await this.request(body);
       if (!response.ok || !response.body) throw new Error('model_request_failed');
       const reader = response.body.getReader(); const chunks: Uint8Array[] = []; let size = 0;
       try {
@@ -63,5 +61,24 @@ export class OpenAIResponsesModel implements ModelAdapter {
       if (!texts.join('').trim()) throw new Error('empty_model_response');
       return { type: 'final', text: texts.join('').trim() };
     } finally { this.busy = false; }
+  }
+
+  /** Repete apenas a inferência, antes de devolver qualquer chamada de ferramenta. */
+  private async request(body: string): Promise<Response> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const response = await this.fetcher('https://api.openai.com/v1/responses', {
+          method: 'POST', redirect: 'error', signal: AbortSignal.timeout(this.timeoutMs),
+          headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' }, body
+        });
+        if (attempt > 0 || !(response.status === 408 || response.status === 429 || response.status >= 500)) return response;
+        await response.body?.cancel().catch(() => undefined);
+        console.log(`OpenAI: HTTP ${response.status}; repetindo inferência uma vez`);
+      } catch (err) {
+        if (attempt > 0 || !(err instanceof TypeError || err instanceof Error && ['TimeoutError', 'AbortError'].includes(err.name))) throw err;
+        console.log('OpenAI: falha temporária de transporte; repetindo inferência uma vez');
+      }
+      await delay(500);
+    }
   }
 }

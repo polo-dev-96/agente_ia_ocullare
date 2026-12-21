@@ -18,7 +18,9 @@ export async function createApp(config: Config, store: EventStore) {
   app.get('/health/live', { schema: { response: { 200: { type: 'object', properties: { status: { type: 'string' } } } } } }, async () => ({ status: 'ok' }));
   app.get('/health/ready', async (_request, reply) => {
     if (!await store.ready()) return reply.code(503).send({ status: 'unavailable' });
-    return { status: 'ok', captureEnabled: config.captureWebhooks, processingEnabled: false };
+    const processingEnabled = config.processingExpected === true && await store.workerReady?.() === true;
+    if (config.processingExpected && !processingEnabled) return reply.code(503).send({ status: 'worker_unavailable', captureEnabled: config.captureWebhooks, processingEnabled: false });
+    return { status: 'ok', captureEnabled: config.captureWebhooks, processingEnabled };
   });
   const webhookSchema = {
       security: [{ webhookToken: [] }],
@@ -33,9 +35,10 @@ export async function createApp(config: Config, store: EventStore) {
     const channel = request.params.canal as Channel;
     if (!config.enabledChannels.includes(channel)) return reply.code(404).send({ error: 'channel_disabled' });
     const token = request.headers['x-webhook-token'];
-    const pathAuthorized = typeof request.params.secret === 'string' && !!config.testWebhookPathSecret && safeEqual(request.params.secret, config.testWebhookPathSecret);
+    const pathSecret = config.webhookPathSecrets?.[channel] ?? config.testWebhookPathSecret;
+    const pathAuthorized = typeof request.params.secret === 'string' && !!pathSecret && safeEqual(request.params.secret, pathSecret);
     if (request.params.secret && !pathAuthorized) return reply.code(401).send({ error: 'unauthorized' });
-    if (!pathAuthorized && !config.testUnauthenticatedWebhooks && (typeof token !== 'string' || !safeEqual(token, config.webhookTokens[channel]))) return reply.code(401).send({ error: 'unauthorized' });
+    if (!pathAuthorized && !config.testUnauthenticatedWebhooks && (typeof token !== 'string' || !config.webhookTokens[channel] || !safeEqual(token, config.webhookTokens[channel]))) return reply.code(401).send({ error: 'unauthorized' });
     if (!config.captureWebhooks) return reply.code(503).send({ error: 'capture_disabled' });
     const event = parseEvent(channel, request.body);
     if (!event) return reply.code(400).send({ error: 'invalid_event' });

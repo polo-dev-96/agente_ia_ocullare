@@ -11,6 +11,29 @@ import { PostgresOutbox, WtsSender, deliverOnce } from '../src/outgoing.js';
 import { PostgresChatbotContinuations, WtsChatbot } from '../src/wts-chatbot.js';
 
 const url = process.env.PG_TEST_DATABASE_URL;
+test('worker retoma eventos pendentes após reiniciar e só consome canais habilitados', { skip: !url }, async () => {
+  if (!url) return;
+  const parsed = new URL(url); assert.equal(parsed.pathname, '/ocullare_test'); assert.ok(['127.0.0.1', 'localhost'].includes(parsed.hostname));
+  const pool = new pg.Pool({ connectionString: url }); const events = new PostgresEventStore(url);
+  for (const file of ['001_incoming_events.sql', '004_outgoing_messages.sql', '005_test_agent.sql', '006_test_delivery.sql']) await pool.query(await readFile(`migrations/${file}`, 'utf8'));
+  const sid = `retomada-${randomUUID()}`;
+  const add = (channel: 'fixo' | 'movel', id: string) => events.accept({ channel, sessionId: sid, messageId: id,
+    payload: { sessionId: sid, contact: { id: 'contato', phonenumber: '+55|00000000000' }, lastMessage: { id, type: 'TEXT', text: 'Quero consulta', createdAt: '2026-11-23T17:00:00Z' } } });
+  const deps = { prompts: { consulta: 'Consulta', exames: 'Exames' }, model: (): ModelAdapter => ({ async step() { return { type: 'final', text: 'Resposta fictícia' }; } }),
+    clinic: { async specialties() { throw new Error('não chamar'); }, async doctors() { throw new Error('não chamar'); } },
+    delivery: { senders: { fixo: 'fixo', movel: 'movel' } } };
+  const first = new TestAgentStore(url, { ...deps, enabledChannels: ['fixo'] });
+  const resumed = new TestAgentStore(url, { ...deps, enabledChannels: ['fixo','movel'] });
+  try {
+    await add('movel', 'm'); await add('fixo', 'f');
+    assert.equal(await first.processNext(sid, '0'), 'simulated');
+    assert.equal(await first.processNext(sid, '0'), 'idle');
+    assert.equal(await resumed.processNext(sid, '0'), 'simulated');
+    assert.equal(await resumed.processNext(sid, '0'), 'idle');
+    const rows = await pool.query('SELECT e.channel,o.sender FROM incoming_events e JOIN test_delivery_results r ON r.event_id=e.id JOIN outgoing_messages o ON r.outgoing_id=o.id WHERE e.session_id=$1 ORDER BY e.channel', [sid]);
+    assert.deepEqual(rows.rows, [{ channel: 'fixo', sender: 'fixo' }, { channel: 'movel', sender: 'movel' }]);
+  } finally { await first.close(); await resumed.close(); await events.close(); await pool.end(); }
+});
 test('supervisor mantém troca pendente isolada por canal e sessão', { skip: !url }, async () => {
   if (!url) return;
   const parsed = new URL(url); assert.equal(parsed.pathname, '/ocullare_test'); assert.ok(['127.0.0.1', 'localhost'].includes(parsed.hostname));
@@ -127,6 +150,17 @@ test('continuação do chatbot ocorre uma vez após envio e libera próxima mens
     assert.equal((await continuations.run(id, chatbot)).status, 'not_claimed');
     assert.deepEqual(order, ['mensagem', 'chatbot']);
     assert.equal(await store.processNext(sid, watermark), 'simulated');
+    const second = await store.nextPendingDelivery(watermark); assert.ok(second);
+    assert.equal((await deliverOnce(outbox, sender, second)).status, 'accepted');
+    await add('m3', '2026-11-23T17:02:00Z');
+    const unavailable = new WtsChatbot('token', { fixo: 'chave', movel: '' }, async () => { throw new TypeError('falha de rede'); });
+    assert.equal((await continuations.run(second, unavailable)).status, 'unknown');
+    assert.equal(await store.processNext(sid, watermark), 'idle');
+    await add('m4', '2026-11-23T17:03:00Z');
+    assert.equal(await store.processNext(sid, watermark), 'simulated');
+    const previous = await pool.query('SELECT status FROM test_chatbot_continuations WHERE outgoing_id=$1', [second]);
+    assert.equal(previous.rows[0].status, 'unknown');
+    assert.equal((await continuations.run(second, chatbot)).status, 'not_claimed');
   } finally { await store.close(); await outbox.close(); await continuations.close(); await events.close(); await pool.end(); }
 });
 
@@ -162,4 +196,61 @@ test('envio de teste é atômico, não duplica e espera a aceitação anterior',
     assert.equal(await store.processNext(sid, watermark), 'idle');
     assert.equal((await deliverOnce(outbox, failure, secondId)).status, 'not_claimed');
   } finally { await store.close(); await outbox.close(); await events.close(); await pool.end(); }
+});
+
+test('encaminhamento humano de exames envia resposta sem reiniciar o chatbot', { skip: !url }, async () => {
+  if (!url) return;
+  const parsed = new URL(url); assert.equal(parsed.pathname, '/ocullare_test'); assert.ok(['127.0.0.1', 'localhost'].includes(parsed.hostname));
+  const pool = new pg.Pool({ connectionString: url }); const events = new PostgresEventStore(url);
+  for (const file of ['001_incoming_events.sql', '004_outgoing_messages.sql', '005_test_agent.sql', '006_test_delivery.sql', '008_test_chatbot_continuations.sql']) await pool.query(await readFile(`migrations/${file}`, 'utf8'));
+  const sid = `handoff-exames-${randomUUID()}`;
+  let transfers = 0;
+  const store = new TestAgentStore(url, { prompts: { consulta: 'Consulta', exames: 'Exames' },
+    model: () => ({ async step() { throw new Error('não chamar'); } }),
+    clinic: { async specialties() { throw new Error('não chamar'); }, async doctors() { throw new Error('não chamar'); } },
+    wtsEffects: { async createSummaryCard() { throw new Error('não chamar'); }, async transfer(_id, _summary, kind) { assert.equal(kind, 'exames'); transfers++; } },
+    delivery: { senders: { fixo: 'fixo', movel: 'movel' }, resumeChatbot: true } });
+  try {
+    const watermark = await store.lastEventId();
+    await pool.query('INSERT INTO test_delivery_sessions (channel,session_id,contact_id,consultation,exams) VALUES ($1,$2,$3,$4,$5)',
+      ['fixo', sid, 'contato', { modulo_rota_ocullare: 'exames' }, { ativo: true, iniciado_explicitamente: true, etapa: 'aguardando_exame' }]);
+    await events.accept({ channel: 'fixo', sessionId: sid, messageId: 'm1', payload: {
+      sessionId: sid, contact: { id: 'contato', phonenumber: '+55|00000000000' }, lastMessage: { id: 'm1', type: 'TEXT', text: 'Me transfere', createdAt: '2026-11-23T17:00:00Z' } } });
+    assert.equal(await store.processNext(sid, watermark), 'simulated');
+    const { rows } = await pool.query(`SELECT r.response, o.status, c.outgoing_id AS continuation FROM incoming_events e
+      JOIN test_delivery_results r ON r.event_id=e.id JOIN outgoing_messages o ON o.id=r.outgoing_id
+      LEFT JOIN test_chatbot_continuations c ON c.outgoing_id=o.id WHERE e.session_id=$1`, [sid]);
+    assert.equal(rows.length, 1); assert.match(rows[0].response, /Encaminhei/); assert.equal(rows[0].status, 'pending');
+    assert.equal(rows[0].continuation, null); assert.equal(transfers, 1);
+  } finally { await store.close(); await events.close(); await pool.end(); }
+});
+
+test('transferência de urgência envia resposta sem retomar atendimento automático', { skip: !url }, async () => {
+  if (!url) return;
+  const parsed = new URL(url); assert.equal(parsed.pathname, '/ocullare_test'); assert.ok(['127.0.0.1', 'localhost'].includes(parsed.hostname));
+  const pool = new pg.Pool({ connectionString: url }); const events = new PostgresEventStore(url);
+  for (const file of ['001_incoming_events.sql', '004_outgoing_messages.sql', '005_test_agent.sql', '006_test_delivery.sql', '008_test_chatbot_continuations.sql']) await pool.query(await readFile(`migrations/${file}`, 'utf8'));
+  const sid = `handoff-urgencia-${randomUUID()}`;
+  let transfers = 0;
+  const store = new TestAgentStore(url, { prompts: { consulta: 'Consulta', exames: 'Exames' },
+    model: () => ({ async step(input) {
+      if (input.transcript.at(-1)?.role === 'tool') return { type: 'final', text: 'Encaminhei para equipe de urgência.' };
+      return { type: 'tool', name: 'atribuirUrgencia', arguments: { resumo: 'Teste de urgência fictício.' }, callId: 'urgencia' };
+    } }),
+    clinic: { async specialties() { throw new Error('não chamar'); }, async doctors() { throw new Error('não chamar'); } },
+    wtsEffects: { async createSummaryCard() { throw new Error('não chamar'); }, async transfer(_id, _summary, kind) { assert.equal(kind, 'urgencia'); transfers++; } },
+    delivery: { senders: { fixo: 'fixo', movel: 'movel' }, resumeChatbot: true } });
+  try {
+    const watermark = await store.lastEventId();
+    await events.accept({ channel: 'fixo', sessionId: sid, messageId: 'm1', payload: {
+      sessionId: sid, contact: { id: 'contato', phonenumber: '+55|00000000000' }, lastMessage: { id: 'm1', type: 'TEXT', text: 'Teste: entrou poeira de MDF no olho e está inchado', createdAt: '2026-11-23T17:00:00Z' } } });
+    assert.equal(await store.processNext(sid, watermark), 'simulated');
+    const { rows } = await pool.query(`SELECT r.response, o.status, c.outgoing_id AS continuation FROM incoming_events e
+      JOIN test_delivery_results r ON r.event_id=e.id JOIN outgoing_messages o ON o.id=r.outgoing_id
+      LEFT JOIN test_chatbot_continuations c ON c.outgoing_id=o.id WHERE e.session_id=$1`, [sid]);
+    assert.equal(rows.length, 1); assert.match(rows[0].response, /Encaminhei/); assert.equal(rows[0].status, 'pending');
+    assert.equal(rows[0].continuation, null); assert.equal(transfers, 1);
+    const saved = await pool.query('SELECT consultation FROM test_delivery_sessions WHERE channel=$1 AND session_id=$2', ['fixo', sid]);
+    assert.equal(saved.rows[0].consultation.transferencia_urgencia_concluida, true);
+  } finally { await store.close(); await events.close(); await pool.end(); }
 });

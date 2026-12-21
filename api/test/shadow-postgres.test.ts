@@ -15,9 +15,15 @@ test('PostgreSQL: deduplicação, concorrência, ordenação, bloqueio e rollbac
   const parsed = new URL(url);
   assert.equal(parsed.pathname, '/ocullare_test', 'Use somente banco exclusivo ocullare_test');
   assert.ok(['127.0.0.1', 'localhost'].includes(parsed.hostname), 'Use somente PostgreSQL local de teste');
-  const pool = new pg.Pool({ connectionString: url });
-  const events = new PostgresEventStore(url);
-  const workers = [new ShadowStore(url, 0), new ShadowStore(url, 0), new ShadowStore(url, 0)];
+  // O consumidor varre a fila inteira; cada execução precisa de uma fila própria.
+  const admin = new pg.Pool({ connectionString: url });
+  const schema = `shadow_test_${randomUUID().replace(/-/g, '')}`;
+  await admin.query(`CREATE SCHEMA "${schema}"`);
+  parsed.searchParams.set('options', `-c search_path=${schema}`);
+  const isolatedUrl = parsed.toString();
+  const pool = new pg.Pool({ connectionString: isolatedUrl });
+  const events = new PostgresEventStore(isolatedUrl);
+  const workers = [new ShadowStore(isolatedUrl, 0), new ShadowStore(isolatedUrl, 0), new ShadowStore(isolatedUrl, 0)];
   const sid = `test-${randomUUID()}`;
   const payload = (id: string, text: string, contact = 'pessoa-a') => ({ sessionId: sid, contact: { id: contact }, lastMessage: { id, type: 'TEXT', text, createdAt: '2026-01-01T00:00:00.000Z' } });
   const add = (id: string, text: string, contact?: string) => events.accept({ channel: 'fixo', sessionId: sid, messageId: id, payload: payload(id, text, contact) });
@@ -56,7 +62,7 @@ test('PostgreSQL: deduplicação, concorrência, ordenação, bloqueio e rollbac
     const buffered = `${sid}-janela`;
     await events.accept({ channel: 'fixo', sessionId: buffered, messageId: 'a', payload: { ...payload('a', 'quero'), sessionId: buffered } });
     await events.accept({ channel: 'fixo', sessionId: buffered, messageId: 'b', payload: { ...payload('b', 'exame'), sessionId: buffered } });
-    const delayed = new ShadowStore(url, 20000);
+    const delayed = new ShadowStore(isolatedUrl, 20000);
     try {
       assert.equal(await delayed.processNext(), 'idle');
       await pool.query("UPDATE incoming_events SET received_at = clock_timestamp() - interval '21 seconds' WHERE channel='fixo' AND session_id=$1", [buffered]);
@@ -89,7 +95,7 @@ test('PostgreSQL: deduplicação, concorrência, ordenação, bloqueio e rollbac
       if (firstCall) { firstCall = false; started(); await gate; }
       return local;
     } };
-    const racingWorker = new ShadowStore(url, 0, source);
+    const racingWorker = new ShadowStore(isolatedUrl, 0, source);
     try {
       const run = racingWorker.processNext();
       await startedPromise;
@@ -106,7 +112,7 @@ test('PostgreSQL: deduplicação, concorrência, ordenação, bloqueio e rollbac
     const remote: IncomingMessage[] = [{ id: 'h1', type: 'TEXT', text: 'quero exame', createdAt: '2026-01-01T00:00:01Z', direction: 'FROM_HUB', origin: 'GATEWAY' }];
     const fakeFetch: typeof fetch = async () => new Response(JSON.stringify({ items: remote }));
     const mockMedia = { transcribe: async () => '20/12/2026', analyzeImage: async () => 'imagem', extractPdf: async () => 'pdf' };
-    const wtsWorker = new ShadowStore(url, 0, wtsMessageSource(new WtsMessageReader(fakeFetch, { name: 'Authorization', value: 'fake' })), mockMedia);
+    const wtsWorker = new ShadowStore(isolatedUrl, 0, wtsMessageSource(new WtsMessageReader(fakeFetch, { name: 'Authorization', value: 'fake' })), mockMedia);
     try {
       await events.accept({ channel: 'fixo', sessionId: remoteSession, messageId: 'h1', payload: { sessionId: remoteSession, contact: { id: 'pessoa-a' }, lastMessage: remote[0] } });
       assert.equal(await wtsWorker.processNext(), 'processed');
@@ -120,5 +126,6 @@ test('PostgreSQL: deduplicação, concorrência, ordenação, bloqueio e rollbac
     } finally { await wtsWorker.close(); }
   } finally {
     await Promise.all(workers.map(w => w.close())); await events.close(); await pool.end();
+    try { await admin.query(`DROP SCHEMA "${schema}" CASCADE`); } finally { await admin.end(); }
   }
 });

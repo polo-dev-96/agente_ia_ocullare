@@ -19,7 +19,7 @@ export interface PipelineInput {
 export type PipelineResult =
   | { status: 'blocked'; reason: string }
   | { status: 'ignored'; reason: 'already_processed' }
-  | { status: 'routed'; decision: Extract<ShadowDecision, {status: 'routed'}>; text: string; messages: IncomingMessage[]; marker: ShadowMarker };
+  | { status: 'routed'; decision: Extract<ShadowDecision, {status: 'routed'}>; text: string; imageDescriptions: string[]; pdfDescriptions: string[]; hasAudio: boolean; messages: IncomingMessage[]; marker: ShadowMarker };
 
 const obj = (x: unknown): Record<string, unknown> | null => x !== null && typeof x === 'object' && !Array.isArray(x) ? x as Record<string, unknown> : null;
 
@@ -39,8 +39,9 @@ export async function prepareShadowPipeline(input: PipelineInput, source: Messag
     // O export do n8n usa TEXT como fallback para tipo ausente no buffer. Só aplicamos
     // aqui quando há texto e nenhuma indicação de arquivo, evitando classificar mídia como texto.
     const inferredText = message.type == null && !message.file && !message.fileId && typeof message.text === 'string' && Boolean(message.text.trim());
-    if (typeof message.type !== 'string' && !inferredText) return { status: 'blocked', reason: 'invalid_event' };
-    local.push({ id: message.id, type: inferredText ? 'TEXT' : message.type as string, createdAt: message.createdAt, text: typeof message.text === 'string' ? message.text : '',
+    const inferredFile = message.type == null && typeof file?.mimeType === 'string' && typeof file?.publicUrl === 'string';
+    if (typeof message.type !== 'string' && !inferredText && !inferredFile) return { status: 'blocked', reason: 'invalid_event' };
+    local.push({ id: message.id, type: inferredText ? 'TEXT' : inferredFile ? 'FILE' : message.type as string, createdAt: message.createdAt, text: typeof message.text === 'string' ? message.text : '',
       ...(file ? { details: { file: { mimeType: typeof file.mimeType === 'string' ? file.mimeType : undefined, publicUrl: typeof file.publicUrl === 'string' ? file.publicUrl : undefined } } } : {}) });
   }
   const start = searchStart(input.marker ? [...local, { ...input.marker, type: 'TEXT' }] : local, local[0]!.createdAt);
@@ -61,7 +62,7 @@ export async function prepareShadowPipeline(input: PipelineInput, source: Messag
   const byId = new Map(unseen.map(m => [m.id, m]));
   const selected = prepared.ids.map(id => byId.get(id)!);
   const last = selected.at(-1)!;
-  return { status: 'routed', decision, text: prepared.text, messages: selected, marker: { id: last.id, createdAt: last.createdAt } };
+  return { status: 'routed', decision, text: prepared.text, imageDescriptions: prepared.imageDescriptions, pdfDescriptions: prepared.pdfDescriptions, hasAudio: prepared.hasAudio, messages: selected, marker: { id: last.id, createdAt: last.createdAt } };
 }
 
 export const localMessageSource: MessageSource = { requiresMarker: false, async list(_channel, _sessionId, _after, local) { return local; } };

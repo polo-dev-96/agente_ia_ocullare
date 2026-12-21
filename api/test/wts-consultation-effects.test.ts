@@ -11,11 +11,14 @@ test('card de resumo reproduz o corpo do nó original para consulta normal e age
   const body: string = workflow.nodes.find((n: { name: string }) => n.name === 'Criar card').parameters.body;
   const original = new Function('$', `return (${body.slice(3, -3)});`) as (lookup: (name: string) => unknown) => string;
   const resumo = { paciente: 'Pessoa Fictícia', cpf_mascarado: 'XXX.XXX.XXX-25', especialidade: 'Retina', medico: 'Médica Fictícia',
-    data: '2026-12-01', hora: '10:00', modalidade: 'Particular', convenio: null, valor: 'R$ 400,00', telefone: '92999999999' };
+    data: '2026-12-01', hora: '10:00', modalidade: 'Particular', convenio: null, valor: 'R$ 450,00', telefone: '92999999999' };
   for (const special of [false, true]) {
     const response = { sucesso: true, transferencia_humana: special, resumo, dados_tecnicos: { slot_id: 3, especialidade_id: 2 } };
     const expected = JSON.parse(original(name => ({ first: () => ({ json: name === 'Entrada - Preparar Resumo V6' ? { contactId: 'c-ficticio', sessionId: 's-ficticia' } : { resposta: response } }) })));
+    expected.monetaryAmount = 450;
     assert.deepEqual(buildSummaryCard('s-ficticia', 'c-ficticio', response), expected);
+    const insured = { ...response, resumo: { ...resumo, modalidade: 'Convênio', convenio: 'Convênio Fictício', valor: null } };
+    assert.equal(buildSummaryCard('s-ficticia', 'c-ficticio', insured).monetaryAmount, null);
   }
 });
 test('transferência grava nota antes do PUT e usa equipe indicada sem enviar dados reais', async () => {

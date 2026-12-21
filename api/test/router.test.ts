@@ -2,6 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { routeMessage } from '../src/router.js';
 
+test('roteador sem supervisor prioriza sintomas após contato ocular com MDF', () => {
+  const consultation = { modulo_rota_ocullare: 'exames' };
+  const exams = { ativo: true, iniciado_explicitamente: true, etapa: 'aguardando_exame' };
+  const urgent = routeMessage('Entrou poeira de MDF no olho e ficou inchado', consultation, exams);
+  assert.equal(urgent.route, 'consulta');
+  assert.equal(urgent.reason, 'urgencia_prioritaria');
+  assert.equal(urgent.exams.suspenso_por_troca_de_modulo, true);
+  assert.equal(routeMessage('Trabalho com MDF e quero fazer OCT', consultation, exams).route, 'exames');
+  assert.equal(routeMessage('Entrou poeira no olho, sem dor e sem inchaço', consultation, exams).route, 'exames');
+});
+
 test('seleciona exames e preserva o contexto de resposta curta', () => {
   assert.equal(routeMessage('Preciso agendar um exame').route, 'exames');
   const exam = { ativo: true, iniciado_explicitamente: true, etapa: 'aguardando_data', exames: [{ exame_id: 1 }] };

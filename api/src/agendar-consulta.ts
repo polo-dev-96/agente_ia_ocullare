@@ -1,4 +1,5 @@
 import type { ApiResult, ConsultationState, SpecialtyResult } from './consultar-especialidades.js';
+import { VALOR_CONSULTA_PARTICULAR } from './consulta-valor.js';
 const obj = (v: unknown): Record<string, unknown> | null => v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : null;
 export interface BookingPreparation {
   state: ConsultationState; slot_id: number; paciente_id: number; especialidade_id: number; convenio_id: number | null; telefone: string;
@@ -31,8 +32,9 @@ export function prepararAgendamento(input: ConsultationState, sessionId: string,
   const slotId = Number(slot?.id ?? 0), patientId = Number(patient?.id ?? 0);
   const insuranceId = state.modalidade === 'convenio' ? Number(obj(state.convenio)?.id ?? 0) : null;
   const key = `${sid}-slot-${slotId}-pac-${patientId}-esp-${specialtyId}-conv-${insuranceId === null ? 'null' : insuranceId}-v62`.slice(0, 120);
+  // O contrato original da API envia 400.00 como valor técnico para convênios.
   return { state, slot_id: slotId, paciente_id: patientId, especialidade_id: specialtyId, convenio_id: insuranceId,
-    telefone: phone, valor: '400.00', procedimento_id: null, observacao: 'Agendamento realizado pelo assistente virtual',
+    telefone: phone, valor: state.modalidade === 'particular' ? VALOR_CONSULTA_PARTICULAR.toFixed(2) : '400.00', procedimento_id: null, observacao: 'Agendamento realizado pelo assistente virtual',
     idempotency_key: key, validacao_ok: errors.length === 0, erros: errors };
 }
 

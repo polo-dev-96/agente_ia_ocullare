@@ -1,0 +1,127 @@
+PLANO DE MIGRAÇÃO OCULLARE
+
+O diagnóstico está em LEIA-ME.txt. As escolhas abaixo são propostas para a nova
+aplicação; não são comportamentos adicionais atribuídos aos JSONs.
+
+Orientação do responsável: fixo e móvel usam as mesmas ferramentas e o mesmo
+comportamento, com botKey e número da empresa configurados por canal. Os exports
+possuem conexões diferentes, registradas no diagnóstico; determinar e homologar
+o comportamento comum especialmente antes de ativar transferências externas.
+
+ETAPA 2 — ARQUITETURA E CONTRATOS
+
+Node.js/TypeScript com Fastify: a solução exige principalmente webhooks, workers
+e adaptadores, e pode ter módulos explícitos sem a estrutura adicional do NestJS.
+Fixar versões e validar documentação oficial na implementação. Separar API,
+worker, orquestração, especialista de consultas, especialista de exames, mídia,
+estado, Ocullare, wts.chat, conhecimento, transferências e observabilidade.
+
+Preservar roteador determinístico primeiro; IA interpreta intenção apenas onde
+não substitui gates comprovados. Especialistas têm ferramentas autorizadas
+separadas, respostas estruturadas e nenhum envio direto ao paciente. Um serviço
+de saída é dono dos envios. Prompts e ferramentas compartilhados, com hash do
+export de origem. Remetente e botKey ficam em configuração externa por canal;
+destinos ficam configuráveis conforme as equipes efetivamente validadas.
+
+Redis: buffer e exclusão por sessão com posse verificável; persistência de
+eventos e operações externas no PostgreSQL justificada por recuperação após
+falhas e conciliação de resultados incertos. Chave proposta inclui ambiente,
+canal e sessão; paciente fica no estado explicitamente validado. Essa melhoria
+precisa de migração mapeada das chaves antigas e teste de isolamento.
+
+Contratos propostos: POST /webhooks/wts/{canal}, GET /health/live e
+GET /health/ready. Webhook responde 202 apenas após aceitação durável; eventos
+repetidos têm resposta estável. Erros 400/401/413/429/503 conforme validação,
+autenticação compatível confirmada, limite e indisponibilidade. correlationId
+em retorno e logs. Identidade do evento combina canal/sessão/lastMessage.id;
+validar unicidade com amostras fictícias. Não expor ferramentas ou replay público.
+OpenAPI deverá ser gerada e validada contra o servidor implementado.
+
+Artefatos: schemas, ADRs, contratos simulados e tabela de diferenças intencionais.
+Aceite: regras críticas com evidência de origem e pendências explicitadas.
+
+ETAPA 3 — BASE EXECUTÁVEL
+
+Fastify, configuração validada, .env.example sem valores reais, Dockerfile,
+Compose com Redis/PostgreSQL e migrações. Logs sem corpos clínicos/telefones/CPF;
+redação de cabeçalhos e erros upstream. Limites de payload e administração
+autenticada. Readiness valida infraestrutura necessária sem expor segredos.
+Testar boot, validação, indisponibilidade de dependências e aceitação durável.
+
+ETAPA 4 — ATENDIMENTO
+
+Portar filtros e normalização dos principais; implementar buffer e ordenação
+com base no export. Confirmar unidade do Wait antes de parametrizar sua janela.
+Deduplicação de entrada, serialização por sessão e diário de saída. Recuperar
+trabalhos interrompidos sem reenviar cegamente resultados de status incerto.
+Mídias por interface: validar URL inicial e cada redirecionamento, negar destinos
+internos, limitar bytes/tempo e validar formato. Mensagens de falha a homologar.
+Testes: rajada, chegada durante processamento, eventos fora de ordem, repetidos,
+falha após envio, reinício, isolamento entre canais/pacientes, áudio/imagem/PDF.
+
+ETAPA 5 — CONSULTAS
+
+Portar exatamente a seleção comprovada de onze ferramentas, mais especialidades
+por médico e verificação de convênio. Manter gates, agenda especial, filtro de
+15 minutos, CPF, cadastro, resumo e idempotency key. Cliente Ocullare valida
+respostas e não repete POST de resultado incerto sem conciliação.
+Testes com mocks: existente/novo, CPF inválido, resposta malformada, cadastro
+incompleto, convênio, agenda especial, slot vencido, conflito 409, especialidade
+inválida, confirmação ausente, duas confirmações simultâneas e falha upstream.
+
+ETAPA 6 — EXAMES
+
+Portar seis ferramentas chamadas e rotas físicas do principal; EX1.5 é a versão
+de cadastro. Preservar sequência demonstrada pelo estado, não a ordem de uma
+lista genérica. Pré-agendamento, card e transferência são operações separadas.
+Guardar progresso por efeito; não refazer pré-agendamento para corrigir card.
+Validar 201 com resposta semanticamente válida e registrar diferença do export.
+Testes: paciente localizado/novo, busca falha sem cadastro indevido, pedido
+médico sim/não, data isolada, resumo/confirmar, confirmação duplicada, timeout
+incerto, card falha e divergência observada entre exports após o card.
+
+ETAPA 7 — IA, CONHECIMENTO E TRANSFERÊNCIAS
+
+Adaptador desacoplado do provedor; schemas de entrada/saída e orçamento de tempo.
+Pinecone inicialmente, com namespaces e topK observados; nenhuma migração
+pgvector nesta etapa. Testar falha de IA, busca vazia/indisponível, ambiguidade,
+respostas curtas com estado ativo, troca assimétrica e eventual retomada.
+Transferências usam regra comum homologada, com estado de resultado e
+conciliação. Comparar a diferença dos exports antes de habilitar efeitos externos.
+Resolver espaço nas URLs e confirmar sucesso com contrato real.
+
+ETAPA 8 — HOMOLOGAÇÃO COMPARATIVA
+
+Fixtures fictícias e relógio controlado em America/Manaus. Para cada caso,
+registrar canal, evento, estado anterior, caminho n8n, ferramentas/argumentos,
+efeitos esperados e estado final. Comparar efeitos e semântica da resposta,
+sem exigir igualdade literal de texto probabilístico. Comparação por canal.
+Reproduzir execução n8n somente em ambiente isolado com integrações simuladas.
+Modo sombra da API pode decidir e registrar efeitos propostos; não deve enviar
+mensagem, cadastrar paciente, agendar, criar card ou transferir.
+Critério: nenhum falso sucesso, nenhuma escrita sem gate, nenhum vazamento
+entre sessões e divergências conhecidas aprovadas pela clínica antes do corte.
+
+ETAPA 9 — IMPLANTAÇÃO GRADUAL E RETORNO
+
+Configuração de propriedade exclusiva por sessão/canal; nunca entregar escrita
+ao n8n e à API simultaneamente. Iniciar em ambiente separado, depois sessões
+novas selecionadas. Métricas: duplicidade, falhas, latência, resultados incertos,
+transferências, reconciliações e divergências de estado por canal.
+
+Sessões antigas permanecem no n8n até encerrar, como opção inicial proposta.
+Não expirar estados existentes sem confirmar política. Migração de sessão exige
+snapshot, versão, paciente, mapeamento de chaves/memória e conciliação de efeitos.
+Retorno: suspender novas sessões na API, drenar/pausar workers, reconciliar
+operações em andamento, transferir propriedade e somente então retomar n8n.
+Não reenfileirar cegamente eventos com efeitos externos possíveis. Fazer ensaio
+de retorno com dados fictícios antes da ativação e definir responsáveis clínicos.
+
+DEPENDÊNCIAS PARA AVANÇAR
+
+Arquitetura e mocks podem avançar com o material atual. Acesso à infraestrutura,
+credenciais, contratos completos e validação clínica são necessários apenas
+para os testes/ações correspondentes. O histórico ausente limita a comparação
+histórica, não o desenvolvimento baseado nos principais confirmados.
+Ao fim de cada etapa registrar implementação, testes executados, diferenças
+e pendências; não declarar equivalência antes da homologação.

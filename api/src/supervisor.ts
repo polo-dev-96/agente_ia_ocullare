@@ -1,5 +1,6 @@
 import { OpenAIResponsesModel } from './openai-model.js';
-import { routeMessage, type ConsultationState, type ExamState, type RouteDecision } from './router.js';
+import { hasUrgentOcularSignal, routeMessage, type ConsultationState, type ExamState, type RouteDecision } from './router.js';
+import { examHandoffAcknowledged, examHandoffConfirmed, examHumanRequested, examRebooking } from './exames-intencao.js';
 
 type Module = 'consulta' | 'exames';
 export interface Supervisor {
@@ -40,9 +41,6 @@ function forced(route: Module, c: ConsultationState, e: ExamState, reason: strin
     : already ? { ...e } : routeMessage('exames', {}, {}).exams;
   return { route, reason, startExams: !resume && !already, persistLock: true, consultation, exams };
 }
-function isUrgent(s: string): boolean {
-  return /\b(urgente|urgencia|emergencia|produto quimico|acido no olho|trauma ocular|pancada no olho|perda subita da visao|perdi a visao|cegueira subita|cortina na visao)\b/.test(s) || /\b(dor intensa|dor muito forte|dor subita)\b/.test(s) && /\b(olho|ocular|visao)\b/.test(s);
-}
 function contextual(s: string): boolean {
   return /^(sim|s|nao|n|nao tenho|tenho nao|sem preferencia|qualquer um|particular|convenio|confirmo|confirmar|pode agendar|sim confirmo|sim pode agendar|confirmo o agendamento|quero confirmar)$/.test(s)
     || /^[\d\s./:+()\-]+$/.test(s) || /^\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+(?:as\s+)?\d{1,2}(?::|h)\d{2}$/.test(s);
@@ -53,9 +51,21 @@ export async function supervisedRoute(supervisor: Supervisor, message: string, c
   const c = structuredClone(consultation), e = structuredClone(exams), m = norm(message);
   const current = currentModule(c, e);
   const pending = c.supervisor_troca_pendente as Pending | undefined;
-  if (isUrgent(m)) {
+  if (hasUrgentOcularSignal(message)) {
     delete c.supervisor_troca_pendente;
     return { decision: forced('consulta', c, e, 'supervisor_urgencia'), message };
+  }
+  if (current === 'exames' && examHandoffConfirmed(e) && examHandoffAcknowledged(message)) {
+    delete c.supervisor_troca_pendente;
+    return { decision: forced('exames', c, e, 'supervisor_atendimento_humano'), message };
+  }
+  if (current === 'exames' && examRebooking(message)) {
+    delete c.supervisor_troca_pendente;
+    return { decision: forced('exames', c, e, 'supervisor_reagendamento'), message };
+  }
+  if ((current === 'exames' || !current && /\bexames?\b/.test(m)) && examHumanRequested(message)) {
+    delete c.supervisor_troca_pendente;
+    return { decision: forced('exames', c, e, 'supervisor_atendimento_humano'), message };
   }
   if (pending && ['consulta', 'exames'].includes(pending.origem) && ['consulta', 'exames'].includes(pending.destino) && typeof pending.mensagem === 'string') {
     if (/^(sim|s|confirmo|pode trocar|sim pode trocar|quero trocar)$/.test(m)) {
@@ -68,6 +78,9 @@ export async function supervisedRoute(supervisor: Supervisor, message: string, c
     }
     return { decision: forced(pending.origem, c, e, 'supervisor_troca_pendente'), message, reply: 'Você deseja trocar de atendimento? Responda sim para trocar ou não para continuar no atual.' };
   }
+  if (current === 'exames' && !/\bconsultas?\b/.test(m) && (e.selecao_multiplos_pendente || /^(falta|faltou|esqueceu|incluir|inclua|adicionar|adicione|acrescentar|acrescente|tambem (quero|preciso|falta))\b/.test(m) || (['inicio_exames', 'aguardando_exame', 'aguardando_modalidade_exame'].includes(String(e.etapa)) && /[\n;,]/.test(m)))) return { decision: forced('exames', c, e, 'supervisor_exames_multiplos'), message };
+  if (current === 'exames' && e.etapa === 'aguardando_pedido_medico_exame' && /^(sim|s|nao|n|1|2|tenho|possuo|sim tenho|sim possuo|tenho pedido|tenho pedido medico|possuo pedido medico|nao tenho|nao possuo|sem pedido|ainda nao)$/.test(m)) return { decision: forced('exames', c, e, 'supervisor_resposta_contextual'), message };
+  if (current === 'exames' && e.etapa === 'aguardando_exame' && /^(proxima|proxima pagina|mais exames|ver mais|anterior|pagina anterior|voltar pagina)$/.test(m)) return { decision: forced('exames', c, e, 'supervisor_resposta_contextual'), message };
   if (current && contextual(m)) return { decision: forced(current, c, e, 'supervisor_resposta_contextual'), message };
   if (!current && /^(oi|ola|bom dia|boa tarde|boa noite|#ocullare)$/.test(m)) return { decision: routeMessage(message, c, e), message };
   if (!current && /^(1|2)$/.test(m)) return { decision: routeMessage(message, c, e), message };

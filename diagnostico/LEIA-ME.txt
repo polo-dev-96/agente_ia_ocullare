@@ -1,0 +1,270 @@
+DIAGNÓSTICO DA MIGRAÇÃO OCULLARE — ETAPA 1
+Data: 22/11/2026. Fonte: C:\agente_ia_ocullare\workflows\Ocullare.
+
+ORIENTAÇÃO DO RESPONSÁVEL SOBRE OS CANAIS
+
+O responsável esclareceu que fixo e móvel devem ter o mesmo comportamento,
+compartilhar todas as ferramentas e diferir pelo botKey e número de WhatsApp
+da empresa. Essa é a regra desejada: usar lógica e ferramentas compartilhadas,
+com configuração própria para cada canal.
+
+Os JSONs fornecidos apresentam, porém, diferenças nas conexões descritas na
+matriz abaixo. São evidências do export, não uma nova regra de negócio.
+O fixo possui chamada de transferência após o card de exame que não aparece
+no móvel. Comparar esses caminhos com a produção e validar a regra comum antes
+de habilitar efeitos externos equivalentes. Os JSONs permanecem intactos.
+
+ATUALIZAÇÃO — UNIDADE DO WAIT
+
+O nó exportado é Wait 1.1 com amount=20 e unidade omitida. A implementação
+atual do n8n define segundos como padrão para versões diferentes de 1; logo,
+20 segundos é a interpretação inicial para 1.1. Fonte:
+https://github.com/n8n-io/n8n/blob/master/packages/nodes-base/nodes/Wait/Wait.node.ts
+Ainda é necessário confirmar a versão do n8n instalada e o comportamento real;
+essa evidência atual não comprova qual código estava instalado na exportação.
+
+RESULTADO
+
+Foram encontrados 44 arquivos JSON contendo 44 workflows e 528 nós.
+O material já está descompactado. Não foi encontrado o conjunto de 51 workflows
+descrito no prompt. A diferença de sete não permite deduzir quais seriam todos
+os arquivos faltantes.
+
+Os principais são rKq5wekBpPich4zw (fixo, 123 nós) e C67LlDqLUNscK4Yg
+(móvel, 120 nós), ambos active=true. Existem 30 workflows na união dos dois
+principais com suas dependências estruturalmente alcançáveis; 14 ficam fora
+dessa união. Todas as chamadas explícitas por workflowId encontradas possuem
+destino presente. Não há nós com disabled=true nem nós estruturalmente
+inalcançáveis segundo o algoritmo descrito abaixo.
+
+Os históricos h2zl7RVf13ryn9uA, Sq6mfU48Qn8QYJ9j e 0mpvobNEbSv9kAqG
+não constam da pasta. A comparação com eles fica pendente. Também não consta
+9VzL21TeTf1oC9Uf; nenhum workflow fornecido o chama explicitamente. Sua ausência
+não bloqueia a migração dos dois principais com base neste material.
+
+As cópias de workflow-principal têm nós e conexões iguais às versões da pasta
+indicada. Apenas metadados de exportação diferem; não há conflito funcional
+comprovado entre essas cópias.
+
+COMO CONSULTAR AS EVIDÊNCIAS
+
+inventario.txt: lista legível de arquivos, IDs, active, entradas e chamadas.
+inventario.json: todos os nós, parâmetros, código JS, condições, versões dos
+nós, configurações de falha e arestas com tipo, saída e entrada.
+dependencias.json: chamadas por ID, nó de origem e presença do destino.
+escopo.json: fechamento de dependências e versões fora desse fechamento.
+comparacao-canais.json: parâmetros distintos e arestas exclusivas de cada canal.
+comparacao-versoes.json: evidências completas das três comparações de versões.
+prompts-ferramentas.json: prompts e descrições, com contexto de arquivo e nó.
+contratos-estados-integracoes.json: HTTP, Redis, memória, modelos e Pinecone.
+operacoes-http.json: operações de leitura/escrita e consumidores das respostas.
+comparacao-copias.json: diferenças das cópias em workflow-principal.
+plano-migracao.txt: arquitetura proposta, sequência, testes e corte/retorno.
+
+Cada registro identifica arquivo, workflow e nó. Os textos mantêm as expressões
+do export, com redações explícitas para credenciais, botKey, remetentes e dados
+numéricos pessoais. Hashes dos parâmetros originais permitem comparar versões
+sem distribuir segredos. pinData, staticData e conteúdo de credenciais não são
+publicados. Os exports originais permanecem intactos.
+
+Método: leitura offline; main é percorrido na direção da execução e conexões AI
+na direção consumidor -> ferramenta/modelo/memória. Todas as saídas condicionais
+são consideradas possíveis. Não são avaliadas condições nem executados códigos.
+Um caminho possível não comprova que uma função foi usada em produção. O valor
+active não exclui subworkflow chamado. Defaults não exportados do n8n, contratos
+do servidor e comportamentos das credenciais não foram presumidos.
+
+MATRIZ FIXO / MÓVEL
+
+Comum: os parâmetros dos dois agentes, seus prompts, modelos e memórias são
+iguais; também são iguais as ferramentas de consulta e exames selecionadas,
+as regras em JS de roteamento, os estados, o buffer e a configuração Pinecone.
+As oito diferenças por nome de nó estão em comparacao-canais.json.
+
+1. Webhook: caminhos distintos; não há autenticação explícita nos parâmetros.
+   Isso não comprova ausência de proteção no proxy ou na infraestrutura.
+2. sendMsg e Envia para Chatbot: remetentes e botKey próprios por canal.
+   Devem ser configuração externa por canal; não reutilizar valores de um no outro.
+3. Fixo: atribuirConculta -> GVEighVcvXTFbrlE e atribuirReagendamento ->
+   RVfZ99gU7hzVvDCY são ferramentas do AI Agent de consultas.
+4. Fixo: atribuirUrgencia2 fornece ao agente de consultas o mesmo workflow
+   PqJHByx3n3FrVhcm já associado à urgência; preservar a associação por agente.
+5. Fixo: atribuirAtendimento (KQtZDrQoxpMhrOFJ) atende o agente de exames.
+6. Móvel: atribuirAtendimento1 também chama KQtZDrQoxpMhrOFJ e é conectado
+   aos dois agentes. O nome genérico não significa um destino novo.
+7. Fixo: Criar card - Pré-agendamento Exame -> Call 'atribuirExame'
+   (T01X9Brg2w4q2vJ5) -> Restaurar saída após Card Exame.
+8. Móvel: o card segue diretamente para Restaurar saída após Card Exame.
+   Validar qual comportamento comum deve prevalecer antes de ativar essa
+   transferência nos dois canais.
+
+VERSÕES SELECIONADAS E EXCLUSÕES
+
+Os dois principais chamam as onze ferramentas de consulta da seleção inicial
+do prompt e também 4jMwgqaGFHarVzH2 e 8sjT4bqrMMOFE39L. Os IDs e schemas de
+workflowInputs estão preservados nos arquivos de evidência.
+
+bLUG8rpxJQmOAKTN e D4QsfsMSUgPaVWx0, na pasta datada, são as versões corretas.
+Não descartar essa pasta. HBnKKDRs0BRifhBy, 8taIJfB2rSnkd1bP,
+yv4Xir8LlDgvKCa2 e KjaxN8090XcVqPrb não possuem chamadas diretas por ID
+no conjunto analisado. Permanecem fora do escopo inicial, sem excluir arquivos.
+
+Médicos: a versão selecionada acrescenta medico_transferencia_humana para
+nomes normalizados contendo livia/adnet/done ou afra/bernad. Nessa situação
+segue para aguardando_modalidade_transferencia e não para agenda automática.
+A versão sDTtOAknoepIasII não possui essa mesma regra.
+
+Agenda: D4QsfsMSUgPaVWx0 bloqueia medico_transferencia_humana; filtra horários
+anteriores ao limite atual em Manaus com MARGEM_MINUTOS=15, além de formatos
+inválidos e incompatibilidade de especialidade. A preparação limita diferença
+entre datas a 30 dias (intervalo inclusivo de até 31 dias). A versão
+f7OJhXVIRBONVhkW não deve substituir essas proteções específicas.
+
+Exames: os dois principais chamam 2yn0ea2Nj3HkO5m1, ui3FY1pTAhyAPcjb,
+bwcsew4z3bg79fcs, ltFuhZeWCeuHeRFT, me3xgJn6L3v9gsQA e 0KgilJgC81kUVFUU.
+Outras ferramentas de exame existentes não entram automaticamente no escopo:
+pedido médico, data e confirmação também são tratados no fluxo principal.
+
+Cadastro EX1.5 (0KgilJgC81kUVFUU, 13 nós) valida dados e CPF, consulta
+/pacientes/localizar/ antes de criar; reaproveita paciente existente e só
+faz POST quando a busca válida resulta vazia. Falha ou retorno inválido da
+busca não autoriza cadastro. Exige 201 e id positivo para reconhecer criação.
+O antigo dS2DshBoVQbmKVje (9 nós) contém POST de cadastro sem esse passo de
+localização no mesmo workflow. A referência histórica ao antigo não pôde ser
+verificada porque o V6_4_0 não foi fornecido.
+
+RECEBIMENTO, MÍDIA, BUFFER E MEMÓRIA
+
+Entradas vêm de body.session/contact/lastMessage; as expressões exatas estão
+nos nós Webhook, Dados_contato e Preparar buffer atual dos dois principais.
+Buffer: chat-buffer:{sessionId}, chat-last-replied:{sessionId} e
+chat-latest-run:{sessionId}. Push no final da lista; runId combina sessão,
+mensagem e Date.now(). Há Wait com amount=20 e unidade não explícita no export;
+confirmar a unidade efetiva na versão instalada do nó antes de fixar o prazo.
+A execução segue somente se latestRunId é igual ao seu runId.
+
+Parse buffer Redis descarta entradas JSON inválidas, deduplica por id, ordena
+createdAt e corta até lastRepliedId quando esse ID existe na lista. Se o
+marcador não for encontrado, não há esse corte. Preparar janela BuscarMensg
+consulta a partir da primeira mensagem pendente menos 1000 ms; wts.chat é
+solicitado em ordem createdAt ASCENDING. Não confundir essa janela de busca
+com uma garantia transacional de entrega.
+
+As operações exportadas não comprovam trava atômica, limite da lista ou TTL.
+O teste de execução mais recente seguido de processamento permite novas
+chegadas e corridas; não equivale a mutex mantido até o fim. Falha entre envio
+e marcação de respondido exige reconciliação. A nova solução deverá testar
+explicitamente esses casos e documentar diferenças, sem prometer exactly-once.
+
+Áudio: HTTP em details.file.publicUrl -> transcrição OpenAI. Imagem: análise
+OpenAI. PDF: download -> Extract from File. Switch e Merge preservam os ramos.
+O export não demonstra uma política completa e uniforme para falhas de mídia,
+tamanho, SSRF ou downloads hostis. Respostas de recuperação e limites precisam
+ser definidos e homologados; não tratar a existência dos nós como cobertura
+de todas as falhas. Nenhum arquivo ou URL de mídia foi acessado no diagnóstico.
+
+Estado de consulta: ocullare:consulta:{sessionId}; exames:
+ocullare:exames:{sessionId}. Simple Memory usa sessionId; exames acrescenta
+:exames. contextWindowLength=6 em ambos. O armazenamento dessa memória é do
+nó Simple Memory; não há evidência de persistência Redis dessa memória.
+As chaves observadas não incluem canal nem paciente; a unicidade global de
+sessionId e a troca de paciente dentro da mesma sessão precisam de validação.
+
+ROTEAMENTO E REGRAS DETERMINÍSTICAS
+
+Roteador Módulo V6.3.11 - Trava de Contexto prioriza etapa em andamento e
+modulo_rota_ocullare, salvo regras explícitas do próprio código. Número 2
+durante consulta não inicia exames. Exame ativo permanece em exames, inclusive
+para respostas curtas. Exames -> consulta explícita pode suspender exames,
+preservando dados. Consulta em andamento/travada impede abertura de exames
+pelas condições seguintes: não existe troca simétrica irrestrita.
+
+Ao iniciar exames, o roteador monta um novo objeto de estado. Retomada de um
+exame suspenso não pode ser presumida como restauração integral automática.
+O comentário sobre limpeza por #fim não prova uma integração externa de reset.
+Não trocar essas regras por classificação livre de IA. A arquitetura deve
+manter a decisão determinística e comparar qualquer extensão com a clínica.
+
+Consulta: ferramentas possuem gates por estado. Agendar exige
+aguardando_confirmacao, resumo_apresentado, paciente, slot, modalidade e
+convênio quando aplicável; confere médico e especialidade permitida no slot.
+POST /agenda/slots/{slot}/agendar/ inclui Idempotency-Key. Sucesso é reconhecido
+por 2xx e body.consulta; 409 code=slot_indisponivel e 400 com especialidade_id
+limpam slot/resumo e voltam para consulta de agenda. Confirmação do paciente
+e resposta válida da integração devem permanecer controles distintos.
+
+Exames: há rotas físicas para CPF, pedido médico, data e confirmação antes
+do agente. Preparar Pré-Agendamento Direto V1.2 exige etapa/resumo, paciente,
+exames, modalidade, convênio se necessário e data preferencial. Pedido médico
+é informado em observacoes; possuir pedido não é bloqueio obrigatório.
+Payload inclui paciente_id, convenio_id, data_preferencial, origem, exames
+deduplicados e telefone opcional. pre_agendamento_criado impede repetição no
+estado, mas não prova idempotência remota após timeout ou perda de estado.
+
+Processar Pré-Agendamento Direto V1.2 reconhece HTTP 201 mesmo sem id positivo
+no corpo. Isso é uma fragilidade comprovada: a nova API deve validar retorno,
+registrando a divergência para homologação. O texto diferencia claramente
+pré-agendamento de reserva ou confirmação de data/horário.
+
+Card é um efeito externo separado do pré-agendamento. Registrar e reconciliar
+sucesso parcial para não repetir a criação da solicitação após falha do CRM.
+
+INTEGRAÇÕES E CONTRATOS
+
+Ocullare: https://ocullare.ippolo.com.br/api/v1; autenticação referenciada
+como httpHeaderAuth, sem conteúdo das credenciais. Não deduzir nome/valor do
+cabeçalho de autenticação. Há timeouts explícitos de 15000 ms em chamadas
+clínicas selecionadas, fullResponse e neverError; o código avalia status/body.
+Os métodos, URLs, query, corpos, cabeçalhos não secretos e consumidores da
+resposta estão em operacoes-http.json. Retornos são inferidos do código
+consumidor, não de uma especificação formal do servidor.
+
+wts.chat: busca de mensagens por sessão; POST message/send, chatbot/send,
+session/{id}/note; PUT session/{id}/transfer; POST crm/v1/panel/card.
+Transferências usam DEPARTMENT, newDepartmentId e stopBotInExecution=false.
+Destinos exatos estão nas evidências dos workflows toolsTranfer, sem inferir
+equipes pelo nome. Várias URLs exportadas contêm espaço entre a expressão de
+sessionId e /transfer: confirmar tratamento real; não reproduzir silenciosamente
+um possível defeito. A ordem nota/transferência é a das arestas de cada fluxo.
+
+Pinecone: quatro ferramentas conectadas nos principais, índice baseocullare,
+topK=10. pinecone_ocullare e pinecone_ocullare1 não exportam namespace explícito;
+direcionar_especialidade_ocullare usa direcionamento; consultar_comercial_ocullare
+usa comercial. Embeddings text-embedding-3-large, opções vazias. Os dois modelos
+de chat exportam gpt-6-luna; isso é registro do JSON, sem validação de acesso
+ou disponibilidade externa. Não foi feito teste com provedor.
+Direcionamento não faz diagnóstico e exige validar especialidade pela ferramenta
+oficial. Comercial exige consulta antes de informar condições e não substitui
+verificação individual de convênio. Não há documentos, vetores nem dimensão
+efetiva do índice no material; manter Pinecone inicialmente.
+
+PENDÊNCIAS E LIMITES DA ETAPA
+
+1. Obter os históricos se a comparação histórica completa continuar necessária;
+   reconciliar a diferença 51/44 sem bloquear o escopo comprovado dos principais.
+2. Validar versões/defaults do n8n, unidade do Wait, configurações Redis/TTL,
+   execução concorrente, retenção, reset externo e persistência da memória.
+3. Receber credenciais por meio seguro e ambiente de homologação; confirmar
+   autenticação de webhook/proxy, esquemas completos e semântica de erros.
+4. Confirmar idempotência/reconciliação para cadastro, pré-agendamento, card,
+   notas, transferências e mensagens. Apenas cabeçalho de agendamento está
+   explícito; sua garantia no servidor ainda precisa de teste.
+5. Validar destinos existentes e particularidades por canal; não uniformizar.
+6. Confirmar dados de origem Pinecone, dimensões e comportamento de recuperação.
+7. Definir retenção e tratamento de dados pela clínica, limites de mídia e
+   política para troca de paciente e de sessão. Não há política completa no export.
+
+STATUS E VALIDAÇÃO
+
+Concluído nesta etapa: inventário estático reproduzível, mapa por ID e por nó,
+seleção de versões, matriz estrutural de canais, extração sanitizada de prompts,
+contratos e código, comparação das versões disponíveis e plano de migração.
+Parcial: equivalência semântica e contratos externos, que exigem replay/testes
+e homologação. Pendente: comparação histórica ausente e todas as etapas da API.
+Não foram implementados servidor, agentes novos ou integrações executáveis.
+Não foram enviados eventos, mensagens ou escritas a serviços externos.
+
+Reproduzir: python scripts/diagnostico_workflows.py
+A geração foi executada localmente; checagem dos dois IDs principais, IDs únicos,
+destinos existentes e comparação dos nós/conexões das cópias. Isso valida a
+extração estrutural; não substitui testes funcionais nem homologação clínica.

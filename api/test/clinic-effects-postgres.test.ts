@@ -41,5 +41,5 @@ test('POSTs de cadastro e agendamento reproduzem os contratos com transporte sim
   assert.equal(calls[1]!.url, 'https://clinica.example/api/v1/agenda/slots/4/agendar/');
   assert.equal((calls[1]!.init.headers as Record<string,string>)['Idempotency-Key'], booking.idempotency_key);
   assert.deepEqual(JSON.parse(String(calls[1]!.init.body)), { paciente_id: 3, especialidade_id: 1, convenio_id: null, procedimento_id: null,
-    telefone: '92999999999', valor: '400.00', observacao: 'Agendamento realizado pelo assistente virtual' });
+    telefone: '92999999999', valor: '450.00', observacao: 'Agendamento realizado pelo assistente virtual' });
 });

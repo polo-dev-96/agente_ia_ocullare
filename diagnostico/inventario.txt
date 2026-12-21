@@ -1,0 +1,282 @@
+INVENTÁRIO E EVIDÊNCIAS — OCULLARE
+
+44 arquivos JSON; 44 workflows; 528 nós.
+Análise estática: alcançável significa possibilidade estrutural, não execução comprovada.
+Arestas AI são percorridas do consumidor para ferramenta/modelo/memória. Condições não são avaliadas.
+Nós desabilitados não são expandidos; eventual bypass do runtime n8n exige validação.
+Saída omite credenciais, pinData e staticData; textos podem conter redações identificadas.
+
+bcIjNGczkrnfrqEu | pinecone_ocullare | active=True
+Arquivo: workflows\Ocullare\base_consulta\pinecone_ocullare_bcIjNGczkrnfrqEu.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['On form submission1']
+
+rKq5wekBpPich4zw | IA[HOMOLOGAÇÃO FIXO] | active=True
+Arquivo: workflows\Ocullare\IA PRODUCAO\IA[HOMOLOGAÇÃO FIXO]_rKq5wekBpPich4zw.json
+Nós: 123; conexões: 138; {'potentially_reachable': 123}
+Entradas: ['Webhook']
+  consultar_especialidades -> Ul4UtnNk28Zoa1Wy [potentially_reachable] presente=True
+  consultar_medicos -> bLUG8rpxJQmOAKTN [potentially_reachable] presente=True
+  definir_modalidade -> X4NABiPb5hpIEBrG [potentially_reachable] presente=True
+  consultar_convenios -> 0FeOiXa65kqNlp0P [potentially_reachable] presente=True
+  consultar_agenda_disponivel -> D4QsfsMSUgPaVWx0 [potentially_reachable] presente=True
+  selecionar_slot -> XPAQOvPqi0UwvuHr [potentially_reachable] presente=True
+  definir_status_paciente -> OuytUJCbjRc0OUmO [potentially_reachable] presente=True
+  consultar_paciente_cpf -> FtvvtqOqk8l4afte [potentially_reachable] presente=True
+  cadastrar_paciente -> Yrk3Cvf9x61CWrGv [potentially_reachable] presente=True
+  preparar_resumo -> sMqu8bBz7aQx17QJ [potentially_reachable] presente=True
+  agendar_consulta -> 1sCexzfEOdInqdbD [potentially_reachable] presente=True
+  consultar_exames_ex -> 2yn0ea2Nj3HkO5m1 [potentially_reachable] presente=True
+  selecionar_exames_ex -> ui3FY1pTAhyAPcjb [potentially_reachable] presente=True
+  definir_modalidade_exame -> bwcsew4z3bg79fcs [potentially_reachable] presente=True
+  selecionar_convenio_exame -> ltFuhZeWCeuHeRFT [potentially_reachable] presente=True
+  preparar_resumo_exame_minimo -> me3xgJn6L3v9gsQA [potentially_reachable] presente=True
+  validar_cadastrar_paciente_exame -> 0KgilJgC81kUVFUU [potentially_reachable] presente=True
+  consultar_especialidades_medico -> 4jMwgqaGFHarVzH2 [potentially_reachable] presente=True
+  atribuirLentesContato -> g83dosoN6CiRvN9I [potentially_reachable] presente=True
+  atribuirCirurgia -> pFJj2VpwBfTU1Bn7 [potentially_reachable] presente=True
+  atribuirAdministrativo -> ShWdfWUlRMTkeQej [potentially_reachable] presente=True
+  atribuirSemPreferencia -> kECeocSKUogtzJa0 [potentially_reachable] presente=True
+  atribuirAtendimento -> KQtZDrQoxpMhrOFJ [potentially_reachable] presente=True
+  atribuirUrgencia -> PqJHByx3n3FrVhcm [potentially_reachable] presente=True
+  atribuirUrgencia2 -> PqJHByx3n3FrVhcm [potentially_reachable] presente=True
+  verificar_convenio -> 8sjT4bqrMMOFE39L [potentially_reachable] presente=True
+  atribuirConculta -> GVEighVcvXTFbrlE [potentially_reachable] presente=True
+  Call 'atribuirExame' -> T01X9Brg2w4q2vJ5 [potentially_reachable] presente=True
+  atribuirReagendamento -> RVfZ99gU7hzVvDCY [potentially_reachable] presente=True
+
+C67LlDqLUNscK4Yg | IA[HOMOLOGAÇÃO-MOVEL] | active=True
+Arquivo: workflows\Ocullare\IA PRODUCAO\IA[HOMOLOGAÇÃO-MOVEL]_C67LlDqLUNscK4Yg.json
+Nós: 120; conexões: 135; {'potentially_reachable': 120}
+Entradas: ['Webhook']
+  consultar_especialidades -> Ul4UtnNk28Zoa1Wy [potentially_reachable] presente=True
+  consultar_medicos -> bLUG8rpxJQmOAKTN [potentially_reachable] presente=True
+  definir_modalidade -> X4NABiPb5hpIEBrG [potentially_reachable] presente=True
+  consultar_convenios -> 0FeOiXa65kqNlp0P [potentially_reachable] presente=True
+  consultar_agenda_disponivel -> D4QsfsMSUgPaVWx0 [potentially_reachable] presente=True
+  selecionar_slot -> XPAQOvPqi0UwvuHr [potentially_reachable] presente=True
+  definir_status_paciente -> OuytUJCbjRc0OUmO [potentially_reachable] presente=True
+  consultar_paciente_cpf -> FtvvtqOqk8l4afte [potentially_reachable] presente=True
+  cadastrar_paciente -> Yrk3Cvf9x61CWrGv [potentially_reachable] presente=True
+  preparar_resumo -> sMqu8bBz7aQx17QJ [potentially_reachable] presente=True
+  agendar_consulta -> 1sCexzfEOdInqdbD [potentially_reachable] presente=True
+  consultar_exames_ex -> 2yn0ea2Nj3HkO5m1 [potentially_reachable] presente=True
+  selecionar_exames_ex -> ui3FY1pTAhyAPcjb [potentially_reachable] presente=True
+  definir_modalidade_exame -> bwcsew4z3bg79fcs [potentially_reachable] presente=True
+  selecionar_convenio_exame -> ltFuhZeWCeuHeRFT [potentially_reachable] presente=True
+  preparar_resumo_exame_minimo -> me3xgJn6L3v9gsQA [potentially_reachable] presente=True
+  validar_cadastrar_paciente_exame -> 0KgilJgC81kUVFUU [potentially_reachable] presente=True
+  consultar_especialidades_medico -> 4jMwgqaGFHarVzH2 [potentially_reachable] presente=True
+  atribuirLentesContato -> g83dosoN6CiRvN9I [potentially_reachable] presente=True
+  atribuirCirurgia -> pFJj2VpwBfTU1Bn7 [potentially_reachable] presente=True
+  atribuirAdministrativo -> ShWdfWUlRMTkeQej [potentially_reachable] presente=True
+  atribuirSemPreferencia -> kECeocSKUogtzJa0 [potentially_reachable] presente=True
+  atribuirAtendimento -> KQtZDrQoxpMhrOFJ [potentially_reachable] presente=True
+  atribuirUrgencia -> PqJHByx3n3FrVhcm [potentially_reachable] presente=True
+  verificar_convenio -> 8sjT4bqrMMOFE39L [potentially_reachable] presente=True
+  atribuirAtendimento1 -> KQtZDrQoxpMhrOFJ [potentially_reachable] presente=True
+
+1sCexzfEOdInqdbD | agendar_consulta_V6_2_1_ESTADO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\agendar_consulta_V6_2_1_ESTADO_1sCexzfEOdInqdbD.json
+Nós: 9; conexões: 9; {'potentially_reachable': 9}
+Entradas: ['Entrada - Agendar V6']
+
+Yrk3Cvf9x61CWrGv | cadastrar_paciente_V6_2_1_ESTADO_CADASTRO_COMPLETO_V3_AGENDA_ESPECIAL | active=False
+Arquivo: workflows\Ocullare\tools_consulta\cadastrar_paciente_V6_2_1_ESTADO_CADASTRO_COMPLETO_V3_AGENDA_ESPECIAL_Yrk3Cvf9x61CWrGv.json
+Nós: 9; conexões: 9; {'potentially_reachable': 9}
+Entradas: ['Entrada - Cadastrar Paciente V6']
+
+f7OJhXVIRBONVhkW | consultar_agenda_disponivel_V6_2_1_ESTADO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\consultar_agenda_disponivel_V6_2_1_ESTADO_f7OJhXVIRBONVhkW.json
+Nós: 9; conexões: 9; {'potentially_reachable': 9}
+Entradas: ['Entrada - Agenda V6']
+
+0FeOiXa65kqNlp0P | consultar_convenios_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_CADASTRO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\consultar_convenios_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_CADASTRO_0FeOiXa65kqNlp0P.json
+Nós: 6; conexões: 5; {'potentially_reachable': 6}
+Entradas: ['Entrada - Convênios V6']
+
+4jMwgqaGFHarVzH2 | consultar_especialidades_medico_V1 | active=False
+Arquivo: workflows\Ocullare\tools_consulta\consultar_especialidades_medico_V1_4jMwgqaGFHarVzH2.json
+Nós: 8; conexões: 8; {'potentially_reachable': 8}
+Entradas: ['Entrada - Especialidades por Médico']
+
+Ul4UtnNk28Zoa1Wy | consultar_especialidades_V6_2_1_ESTADO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\consultar_especialidades_V6_2_1_ESTADO_Ul4UtnNk28Zoa1Wy.json
+Nós: 11; conexões: 11; {'potentially_reachable': 11}
+Entradas: ['Entrada - Especialidades V6']
+
+sDTtOAknoepIasII | consultar_medicos_V6_2_1_ESTADO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\consultar_medicos_V6_2_1_ESTADO_sDTtOAknoepIasII.json
+Nós: 9; conexões: 9; {'potentially_reachable': 9}
+Entradas: ['Entrada - Médicos V6']
+
+FtvvtqOqk8l4afte | consultar_paciente_cpf_V6_2_1_ESTADO_AGENDA_ESPECIAL_CADASTRO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\consultar_paciente_cpf_V6_2_1_ESTADO_AGENDA_ESPECIAL_CADASTRO_FtvvtqOqk8l4afte.json
+Nós: 9; conexões: 9; {'potentially_reachable': 9}
+Entradas: ['Entrada - Localizar Paciente V6']
+
+X4NABiPb5hpIEBrG | definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_CADASTRO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_CADASTRO_X4NABiPb5hpIEBrG.json
+Nós: 8; conexões: 8; {'potentially_reachable': 8}
+Entradas: ['Entrada - Modalidade V6']
+
+OuytUJCbjRc0OUmO | definir_status_paciente_V6_2_1_ESTADO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\definir_status_paciente_V6_2_1_ESTADO_OuytUJCbjRc0OUmO.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Status Paciente V6']
+
+sMqu8bBz7aQx17QJ | preparar_resumo_V6_2_1_ESTADO_CARD_AJUSTADO_AGENDA_ESPECIAL_V4_CADASTRO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\preparar_resumo_V6_2_1_ESTADO_CARD_AJUSTADO_AGENDA_ESPECIAL_V4_CADASTRO_sMqu8bBz7aQx17QJ.json
+Nós: 7; conexões: 7; {'potentially_reachable': 7}
+Entradas: ['Entrada - Preparar Resumo V6']
+
+XPAQOvPqi0UwvuHr | selecionar_slot_V6_2_1_ESTADO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\selecionar_slot_V6_2_1_ESTADO_XPAQOvPqi0UwvuHr.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Selecionar Slot V6']
+
+D4QsfsMSUgPaVWx0 | consultar_agenda_disponivel_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_FILTRO_HORARIO | active=False
+Arquivo: workflows\Ocullare\tools_consulta\tools_consulta-29-08-2026\consultar_agenda_disponivel_V6_2_1_ESTADO_AGENDA_ESPECIAL_V3_FILTRO_HORARIO_D4QsfsMSUgPaVWx0.json
+Nós: 9; conexões: 9; {'potentially_reachable': 9}
+Entradas: ['Entrada - Agenda V6']
+
+8taIJfB2rSnkd1bP | consultar_convenios_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2 | active=False
+Arquivo: workflows\Ocullare\tools_consulta\tools_consulta-29-08-2026\consultar_convenios_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_8taIJfB2rSnkd1bP.json
+Nós: 6; conexões: 5; {'potentially_reachable': 6}
+Entradas: ['Entrada - Convênios V6']
+
+bLUG8rpxJQmOAKTN | consultar_medicos_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2 | active=False
+Arquivo: workflows\Ocullare\tools_consulta\tools_consulta-29-08-2026\consultar_medicos_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_bLUG8rpxJQmOAKTN.json
+Nós: 9; conexões: 9; {'potentially_reachable': 9}
+Entradas: ['Entrada - Médicos V6']
+
+KjaxN8090XcVqPrb | definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL | active=False
+Arquivo: workflows\Ocullare\tools_consulta\tools_consulta-29-08-2026\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_KjaxN8090XcVqPrb.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Modalidade V6']
+
+HBnKKDRs0BRifhBy | definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2 | active=False
+Arquivo: workflows\Ocullare\tools_consulta\tools_consulta-29-08-2026\definir_modalidade_V6_2_1_ESTADO_AGENDA_ESPECIAL_V2_HBnKKDRs0BRifhBy.json
+Nós: 8; conexões: 8; {'potentially_reachable': 8}
+Entradas: ['Entrada - Modalidade V6']
+
+yv4Xir8LlDgvKCa2 | preparar_resumo_V6_2_1_ESTADO_CARD_AJUSTADO_AGENDA_ESPECIAL_V2 | active=False
+Arquivo: workflows\Ocullare\tools_consulta\tools_consulta-29-08-2026\preparar_resumo_V6_2_1_ESTADO_CARD_AJUSTADO_AGENDA_ESPECIAL_V2_yv4Xir8LlDgvKCa2.json
+Nós: 7; conexões: 7; {'potentially_reachable': 7}
+Entradas: ['Entrada - Preparar Resumo V6']
+
+8sjT4bqrMMOFE39L | verificar_convenio_OCULLARE_V1_SOMENTE_LEITURA | active=False
+Arquivo: workflows\Ocullare\tools_consulta\verificar_convenio_OCULLARE_V1_SOMENTE_LEITURA_8sjT4bqrMMOFE39L.json
+Nós: 3; conexões: 2; {'potentially_reachable': 3}
+Entradas: ['Entrada - Verificar Convênio']
+
+dS2DshBoVQbmKVje | cadastrar_paciente_exame_EX_V1_3 | active=False
+Arquivo: workflows\Ocullare\tools_exame\cadastrar_paciente_exame_EX_V1_3_dS2DshBoVQbmKVje.json
+Nós: 9; conexões: 9; {'potentially_reachable': 9}
+Entradas: ['Entrada - Cadastro Paciente Exame EX1.2']
+
+2yn0ea2Nj3HkO5m1 | consultar_exames_EX_V1_1 | active=False
+Arquivo: workflows\Ocullare\tools_exame\consultar_exames_EX_V1_1_2yn0ea2Nj3HkO5m1.json
+Nós: 7; conexões: 6; {'potentially_reachable': 7}
+Entradas: ['Entrada - Consultar Exames EX1']
+
+Bs0GUUvzcvmYmM0u | definir_data_exame_EX_V1_2 | active=False
+Arquivo: workflows\Ocullare\tools_exame\definir_data_exame_EX_V1_2_Bs0GUUvzcvmYmM0u.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Data Exame EX1.2']
+
+bwcsew4z3bg79fcs | definir_modalidade_exame_EX_V1_5_CADASTRO_ANTECIPADO | active=False
+Arquivo: workflows\Ocullare\tools_exame\definir_modalidade_exame_EX_V1_5_CADASTRO_ANTECIPADO_bwcsew4z3bg79fcs.json
+Nós: 10; conexões: 10; {'potentially_reachable': 10}
+Entradas: ['Entrada - Modalidade Exame EX1']
+
+yYKMHR98oKh02Zqu | definir_pedido_medico_EX_V1 | active=False
+Arquivo: workflows\Ocullare\tools_exame\definir_pedido_medico_EX_V1_yYKMHR98oKh02Zqu.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Pedido Médico EX1']
+
+qQcC99sH1ViBx4NC | definir_preferencias_exame_EX_V1 | active=False
+Arquivo: workflows\Ocullare\tools_exame\definir_preferencias_exame_EX_V1_qQcC99sH1ViBx4NC.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Preferência Exame EX1']
+
+uz6qIrwPMh1djlPd | definir_status_paciente_exame_EX_V1 | active=False
+Arquivo: workflows\Ocullare\tools_exame\definir_status_paciente_exame_EX_V1_uz6qIrwPMh1djlPd.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Status Paciente Exame EX1']
+
+me3xgJn6L3v9gsQA | preparar_resumo_exame_EX_V1_3 | active=False
+Arquivo: workflows\Ocullare\tools_exame\preparar_resumo_exame_EX_V1_3_me3xgJn6L3v9gsQA.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Resumo Exame EX1.2']
+
+mtkDJrApW7lYdPN9 | registrar_indicacao_exame_EX_V1 | active=False
+Arquivo: workflows\Ocullare\tools_exame\registrar_indicacao_exame_EX_V1_mtkDJrApW7lYdPN9.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Indicação Clínica EX1']
+
+UViQxg3LPpMVC8PO | selecionar_convenio_exame_EX_V1_2 | active=False
+Arquivo: workflows\Ocullare\tools_exame\selecionar_convenio_exame_EX_V1_2_UViQxg3LPpMVC8PO.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Convênio Exame EX1']
+
+ltFuhZeWCeuHeRFT | selecionar_convenio_exame_EX_V1_5_CADASTRO_ANTECIPADO | active=False
+Arquivo: workflows\Ocullare\tools_exame\selecionar_convenio_exame_EX_V1_5_CADASTRO_ANTECIPADO_ltFuhZeWCeuHeRFT.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Convênio Exame EX1']
+
+ui3FY1pTAhyAPcjb | selecionar_exames_EX_V1 | active=False
+Arquivo: workflows\Ocullare\tools_exame\selecionar_exames_EX_V1_ui3FY1pTAhyAPcjb.json
+Nós: 5; conexões: 4; {'potentially_reachable': 5}
+Entradas: ['Entrada - Selecionar Exames EX1']
+
+0KgilJgC81kUVFUU | validar_cadastrar_paciente_exame_EX_V1_5 | active=False
+Arquivo: workflows\Ocullare\tools_exame\validar_cadastrar_paciente_exame_EX_V1_5_0KgilJgC81kUVFUU.json
+Nós: 13; conexões: 15; {'potentially_reachable': 13}
+Entradas: ['Entrada - Validar/Cadastrar Paciente Exame EX1.5']
+
+GVEighVcvXTFbrlE | atribuirConculta | active=False
+Arquivo: workflows\Ocullare\toolsTranfer\atribuirConculta_GVEighVcvXTFbrlE.json
+Nós: 6; conexões: 6; {'potentially_reachable': 6}
+Entradas: ['Transf. Equipe']
+
+T01X9Brg2w4q2vJ5 | atribuirExame | active=False
+Arquivo: workflows\Ocullare\toolsTranfer\atribuirExame_T01X9Brg2w4q2vJ5.json
+Nós: 6; conexões: 6; {'potentially_reachable': 6}
+Entradas: ['Transf. Equipe']
+
+RVfZ99gU7hzVvDCY | atribuirReagendamento | active=False
+Arquivo: workflows\Ocullare\toolsTranfer\atribuirReagendamento_RVfZ99gU7hzVvDCY.json
+Nós: 6; conexões: 6; {'potentially_reachable': 6}
+Entradas: ['Transf. Equipe']
+
+PqJHByx3n3FrVhcm | atribuirUrgencia | active=False
+Arquivo: workflows\Ocullare\toolsTranfer\atribuirUrgencia_PqJHByx3n3FrVhcm.json
+Nós: 6; conexões: 6; {'potentially_reachable': 6}
+Entradas: ['Transf. Equipe']
+
+ShWdfWUlRMTkeQej | EquipeAdministrativo | active=False
+Arquivo: workflows\Ocullare\toolsTranfer\EquipeAdministrativo_ShWdfWUlRMTkeQej.json
+Nós: 6; conexões: 6; {'potentially_reachable': 6}
+Entradas: ['Transf. Equipe']
+
+KQtZDrQoxpMhrOFJ | EquipeAgendaEspecial | active=False
+Arquivo: workflows\Ocullare\toolsTranfer\EquipeAgendaEspecial_KQtZDrQoxpMhrOFJ.json
+Nós: 6; conexões: 6; {'potentially_reachable': 6}
+Entradas: ['Transf. Equipe']
+
+pFJj2VpwBfTU1Bn7 | EquipeCirurgia | active=False
+Arquivo: workflows\Ocullare\toolsTranfer\EquipeCirurgia_pFJj2VpwBfTU1Bn7.json
+Nós: 6; conexões: 6; {'potentially_reachable': 6}
+Entradas: ['Transf. Equipe']
+
+g83dosoN6CiRvN9I | EquipeLentesContato | active=False
+Arquivo: workflows\Ocullare\toolsTranfer\EquipeLentesContato_g83dosoN6CiRvN9I.json
+Nós: 6; conexões: 6; {'potentially_reachable': 6}
+Entradas: ['Transf. Equipe']
+
+kECeocSKUogtzJa0 | EquipeSemPrefer | active=False
+Arquivo: workflows\Ocullare\toolsTranfer\EquipeSemPrefer_kECeocSKUogtzJa0.json
+Nós: 6; conexões: 6; {'potentially_reachable': 6}
+Entradas: ['Transf. Equipe']
