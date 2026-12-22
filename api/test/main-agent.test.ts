@@ -98,6 +98,9 @@ test('consulta percorre cadastro, resumo com card e agendamento confirmado usand
   assert.equal(first.status, 'simulated'); if (first.status !== 'simulated') return;
   const second = await simulateMainFlow({ ...context, messageId: 'm2', message: 'Pode apresentar o resumo', consultation: first.consultation }, prompts, modelFor('preparar_resumo', {}), api, effects, wts);
   assert.equal(second.status, 'simulated'); if (second.status !== 'simulated') return;
+  assert.match(second.response, /Resumo do agendamento:\n\n👤 Paciente: Pessoa Fictícia/);
+  assert.match(second.response, /🪪 CPF: XXX\.XXX\.XXX-25/);
+  assert.match(second.response, /💳 Atendimento: Particular\n💰 Valor: R\$ 450,00/);
   const third = await simulateMainFlow({ ...context, messageId: 'm3', message: 'Sim, confirmo', consultation: second.consultation }, prompts, modelFor('agendar_consulta', {}), api, effects, wts);
   assert.equal(third.status, 'simulated'); if (third.status === 'simulated') assert.equal(third.consultation.etapa, 'concluido');
   assert.deepEqual(calls, ['cadastro', 'card', 'agendamento']);

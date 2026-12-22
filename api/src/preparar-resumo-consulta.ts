@@ -2,6 +2,26 @@ import type { ConsultationState, SpecialtyResult } from './consultar-especialida
 import { VALOR_CONSULTA_PARTICULAR_FORMATADO } from './consulta-valor.js';
 const obj = (v: unknown): Record<string, unknown> | null => v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : null;
 
+export function formatarResumoConsulta(resumo: Record<string, unknown>): string {
+  const data = String(resumo.data ?? '').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1');
+  const telefone = String(resumo.telefone ?? '').replace(/^(55)?(\d{2})(\d{4,5})(\d{4})$/, (_, ddi, ddd, numero, final) => `${ddi ? '+55 ' : ''}${ddd} ${numero}-${final}`);
+  return [
+    'Resumo do agendamento:',
+    '',
+    `👤 Paciente: ${resumo.paciente}`,
+    `🪪 CPF: ${resumo.cpf_mascarado}`,
+    `🩺 Especialidade: ${resumo.especialidade}`,
+    `👨‍⚕️ Profissional: ${resumo.medico}`,
+    `📅 Data: ${data}`,
+    `🕐 Horário: ${resumo.hora}`,
+    `💳 Atendimento: ${resumo.modalidade}`,
+    resumo.modalidade === 'Convênio' ? `🏥 Convênio: ${resumo.convenio}` : `💰 Valor: ${resumo.valor}`,
+    `📞 Telefone: ${telefone}`,
+    '',
+    'Está tudo correto para eu confirmar sua consulta?'
+  ].join('\n');
+}
+
 /** Regras do nó Processar Resumo V6.2; a criação do card é um efeito separado. */
 export function prepararResumoConsulta(input: ConsultationState, now: Date, contactPhone = ''): SpecialtyResult {
   const state = structuredClone(input); state.versao = 6.2;

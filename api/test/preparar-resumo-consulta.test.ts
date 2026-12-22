@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { prepararResumoConsulta } from '../src/preparar-resumo-consulta.js';
+import { formatarResumoConsulta, prepararResumoConsulta } from '../src/preparar-resumo-consulta.js';
 const now = new Date('2026-12-20T12:00:00Z');
 test('resumo normal mantém os gates e formato do nó original', () => {
   const dir = resolve(process.cwd(), '../workflows/Ocullare/tools_consulta');
@@ -19,6 +19,12 @@ test('resumo normal mantém os gates e formato do nó original', () => {
     if (response.resumo?.valor === 'R$ 400,00') response.resumo.valor = 'R$ 450,00';
     const actual = prepararResumoConsulta(prior, now)!;
     assert.deepEqual(actual.state, expected.state); assert.deepEqual(actual.response, expected.resposta);
+    if (actual.response.status === 'resumo_pronto' && actual.state.modalidade === 'convenio') {
+      const text = formatarResumoConsulta(actual.response.resumo as Record<string, unknown>);
+      assert.match(text, /💳 Atendimento: Convênio\n🏥 Convênio: Convênio Fictício/);
+      assert.match(text, /📞 Telefone: 92 99999-9999/);
+      assert.doesNotMatch(text, /Valor:|R\$/);
+    }
   }
   const special = { ...base, medico_transferencia_humana: true, especialidade: { id: 1, nome: 'Retina' }, medico: { id: 2, nome: 'Profissional Fictícia' } };
   for (const prior of [special, { ...special, modalidade: 'convenio', convenio: null }, { ...special, paciente: null }, { ...special, medico: null }]) {

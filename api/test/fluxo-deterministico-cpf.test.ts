@@ -36,8 +36,12 @@ test('data, status e CPF chamam subfluxos reais em ordem e exibem resumo somente
   const effects = { async createSummaryCard() { cards++; return { statusCode: 201, body: {} }; }, async transfer() {} };
   const found = await simulateMainFlow({ ...context, message: '529.982.247-25', consultation: status.consultation }, prompts, model, clinic, undefined, effects);
   assert.equal(found.status, 'simulated'); if (found.status !== 'simulated') return;
-  assert.equal(cards, 1); assert.equal(found.consultation.etapa, 'aguardando_confirmacao'); assert.match(found.response, /Localizei seu cadastro/);
-  assert.match(found.response, /30\/11\/2026 às 07:45/); assert.doesNotMatch(found.response, /529/);
+  assert.equal(cards, 1); assert.equal(found.consultation.etapa, 'aguardando_confirmacao'); assert.match(found.response, /^Resumo do agendamento:/);
+  assert.match(found.response, /📅 Data: 30\/11\/2026\n🕐 Horário: 07:45/);
+  assert.match(found.response, /🪪 CPF: XXX\.XXX\.XXX-25/);
+  assert.match(found.response, /💰 Valor: R\$ 450,00/);
+  assert.match(found.response, /📞 Telefone: 92 99999-9999/);
+  assert.doesNotMatch(found.response, /529/);
 });
 
 test('CPF prematuro ou API indisponível não é tratado como cadastro inexistente', async () => {

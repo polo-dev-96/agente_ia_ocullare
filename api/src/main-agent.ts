@@ -8,7 +8,7 @@ import { selecionarSlot } from './selecionar-slot.js';
 import { definirStatusPaciente } from './definir-status-paciente.js';
 import { consultarPacienteCpf } from './consultar-paciente-cpf.js';
 import { consultarAgenda } from './consultar-agenda.js';
-import { prepararResumoConsulta } from './preparar-resumo-consulta.js';
+import { formatarResumoConsulta, prepararResumoConsulta } from './preparar-resumo-consulta.js';
 import { consultarExames, selecionarExames, definirModalidadeExame, selecionarConvenioExame, prepararResumoExame } from './exames.js';
 import { verificarConvenio } from './verificar-convenio.js';
 import { consultarEspecialidadesMedico } from './especialidades-medico.js';
@@ -305,9 +305,7 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
             if (card.statusCode < 200 || card.statusCode >= 300) return { status: 'blocked', reason: 'summary_card_not_confirmed' };
           } catch { return { status: 'blocked', reason: 'summary_card_not_confirmed' }; }
           consultation = summary.state;
-          const r = summary.response.resumo as Record<string, unknown>;
-          const day = String(r.data ?? '').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1');
-          return done(`Localizei seu cadastro. Confira os dados da consulta:\n\nPaciente: ${String(r.paciente ?? '')}\nEspecialidade: ${String(r.especialidade ?? '')}\nProfissional: ${String(r.medico ?? '')}\nData: ${day} às ${String(r.hora ?? '')}\nModalidade: ${String(r.modalidade ?? '')}${r.convenio ? `\nConvênio: ${String(r.convenio)}` : ''}${r.valor ? `\nValor: ${String(r.valor)}` : ''}\n\nVocê confirma o agendamento?`);
+          return done(formatarResumoConsulta(summary.response.resumo as Record<string, unknown>));
         }
       }
     }
@@ -508,6 +506,8 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
         console.log('Ferramenta atribuirAtendimento: transferencia_confirmada');
         return done('Seu atendimento foi encaminhado à nossa equipe, que verificará as datas disponíveis para a profissional escolhida.');
       }
+      consultation = result.state;
+      return done(formatarResumoConsulta(result.response.resumo as Record<string, unknown>));
     }
     consultation = result.state;
     if (turn.name === modeTool.name && result.response.sucesso === true) {
