@@ -4,6 +4,17 @@ import { fileURLToPath } from 'node:url';
 export type AgentModule = 'consulta' | 'exames';
 export interface PromptContext { name: string; state: Record<string, unknown>; now: Date }
 
+export function avisoRecessoHumano(now: Date): string {
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Manaus', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  if (date >= '2026-12-22' && date <= '2026-12-23') {
+    return 'Nossa equipe de atendimento humano terá expediente até 23/12 e retornará na segunda-feira, 28/12. As solicitações que ficarem pendentes serão retomadas a partir dessa data.';
+  }
+  if (date >= '2026-12-24' && date <= '2026-12-27') {
+    return 'Nossa equipe de atendimento humano está em recesso de Natal e retornará na segunda-feira, 28/12. As solicitações serão tratadas a partir dessa data.';
+  }
+  return '';
+}
+
 /** Apenas substituições conhecidas dos exports: não avalia expressões JavaScript. */
 export function renderSystemPrompt(template: string, module: AgentModule, context: PromptContext): string {
   const name = context.name.trim();
@@ -16,6 +27,14 @@ export function renderSystemPrompt(template: string, module: AgentModule, contex
   const time = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}-04:00`;
   const text = template.startsWith('=') ? template.slice(1) : template;
   return text.replace(/\{\{[\s\S]*?\}\}/g, expression => {
+    if (expression === '{{ aviso_recesso_menu }}') {
+      const notice = avisoRecessoHumano(context.now);
+      return notice ? `📢 *Comunicado de recesso*\n\n${notice}\n\nO atendimento virtual continua disponível. 😊\n\n` : '';
+    }
+    if (expression === '{{ aviso_recesso_humano }}') {
+      const notice = avisoRecessoHumano(context.now);
+      return notice ? `### COMUNICADO TEMPORÁRIO DE RECESSO — ATENDIMENTO HUMANO\n\n${notice}\n\nInforme este comunicado quando o paciente perguntar sobre o expediente ou sobre o retorno da equipe humana, e após encaminhamento confirmado para atendimento humano regular, inclusive reagendamento, agenda especial e pré-agendamento de exames. Este comunicado prevalece sobre informações de expediente habituais e sobre promessas de retorno em breve. Não prometa resposta em horário específico. Continue o atendimento automático conforme as etapas e a disponibilidade real da agenda. Em situações de possível urgência oftalmológica, mantenha a prioridade do encaminhamento e a orientação de avaliação médica imediata quando necessária; não oriente aguardar o fim do recesso.\n` : '';
+    }
     if (expression === '{{nome_do_medico}}') return expression; // Exemplo literal no próprio prompt.
     if (expression === '{{ $now }}') return time;
     if (expression.includes('$now.toFormat("HH")')) return greeting;

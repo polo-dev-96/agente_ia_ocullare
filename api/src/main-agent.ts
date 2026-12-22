@@ -1,5 +1,5 @@
 import { hasUrgentOcularSignal, routeMessage, type ConsultationState, type ExamState } from './router.js';
-import { renderSystemPrompt, type AgentModule } from './prompts.js';
+import { avisoRecessoHumano, renderSystemPrompt, type AgentModule } from './prompts.js';
 import { consultarEspecialidades, type SpecialtyApi } from './consultar-especialidades.js';
 import { consultarMedicos } from './consultar-medicos.js';
 import { definirModalidade } from './definir-modalidade.js';
@@ -120,8 +120,10 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
   let consultation = route.persistLock ? route.consultation : structuredClone(context.consultation);
   let exams = supervised || priorityUrgency || route.startExams || (route.reason === 'troca_explicita_para_consulta' && route.persistLock) ? route.exams : structuredClone(context.exams);
   const done = (response: string): MainResult => ({ status: 'simulated', route: route.route, response, consultation, exams });
+  const recessNotice = avisoRecessoHumano(context.now);
+  const humanReply = (response: string): MainResult => done(recessNotice ? `${response}\n\n${recessNotice}` : response);
   if (supervised?.reply) return done(supervised.reply);
-  if (route.route === 'exames' && examHandoffConfirmed(exams)) return done('Seu atendimento já foi encaminhado para a equipe de exames, que dará continuidade por aqui.');
+  if (route.route === 'exames' && examHandoffConfirmed(exams)) return humanReply('Seu atendimento já foi encaminhado para a equipe de exames, que dará continuidade por aqui.');
   const humanExamRequest = route.route === 'exames' && examHumanRequested(context.message);
   const examConfirmation = /^(sim|s|ok|okay|confirmo|correto|esta correto|tudo certo)$/.test(context.message.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[.!]+$/, ''));
   const registerExam = async (): Promise<MainResult> => {
@@ -140,14 +142,14 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
     const examNames = Array.isArray(exams.exames) ? exams.exames.map((x: any) => String(x?.nome ?? '')).filter(Boolean).join(', ') : '';
     const transferSummary = `Pré-agendamento de exames registrado. Paciente: ${String(patient?.nome ?? '')}. Exames: ${examNames}. Modalidade: ${String(exams.modalidade ?? '')}. Data preferencial: ${String(preferences?.data_preferencial ?? '')}. Data e horário ainda não confirmados.`;
     if (wtsEffects) { try { await wtsEffects.transfer(context.sessionId, transferSummary, 'exames', scope); transferred = true; } catch { console.log('Encaminhamento de exame: não confirmado'); } }
-    return done(transferred ? 'Seu pré-agendamento foi registrado e encaminhado à equipe. A data e o horário ainda não estão confirmados.' : 'Seu pré-agendamento foi registrado. A data e o horário ainda não estão confirmados.');
+    return humanReply(transferred ? 'Seu pré-agendamento foi registrado e encaminhado à equipe. A data e o horário ainda não estão confirmados.' : 'Seu pré-agendamento foi registrado. A data e o horário ainda não estão confirmados.');
   };
   if (route.route === 'exames' && examRebooking(context.message)) {
     if (!wtsEffects || !context.messageId) return done('Não consigo encaminhar sua solicitação de reagendamento agora. Tente novamente em instantes.');
     try { await wtsEffects.transfer(context.sessionId, 'Paciente solicita reagendamento de atendimento já marcado.', 'reagendamento', JSON.stringify([context.channel, context.sessionId, context.messageId])); }
     catch { return done('Não consegui encaminhar sua solicitação de reagendamento agora. Tente novamente em instantes.'); }
     exams.transferencia_reagendamento_concluida = true;
-    return done('Entendi! Encaminhei sua solicitação de reagendamento para nossa equipe. A nova data ainda não está confirmada.');
+    return humanReply('Entendi! Encaminhei sua solicitação de reagendamento para nossa equipe. A nova data ainda não está confirmada.');
   }
   const pendingExamItems = (exams.selecao_multiplos_pendente as { itens?: { pedido?: unknown; pedido_original?: unknown; escolhido?: { nome?: unknown }; opcoes?: unknown[]; indisponivel?: boolean; incompleto?: boolean }[] } | undefined)?.itens;
   const unresolvedExam = Array.isArray(pendingExamItems) ? pendingExamItems.find(item => !item.escolhido) : undefined;
@@ -161,7 +163,7 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
     catch { return done('Não consegui encaminhar o pedido à equipe de exames agora. Os exames continuam guardados; tente novamente em instantes.'); }
     if (pendingNeedsHelp) exams.transferencia_pedido_exames_pendente = true;
     exams.transferencia_atendimento_exame_concluida = true;
-    return done('Claro! 😊 Encaminhei seu atendimento para nossa equipe de exames, junto com as informações que você já compartilhou. A equipe dará continuidade por aqui. 💙');
+    return humanReply('Claro! 😊 Encaminhei seu atendimento para nossa equipe de exames, junto com as informações que você já compartilhou. A equipe dará continuidade por aqui. 💙');
   }
   if (route.route === 'exames' && typeof exams.imagem_exames_pendente === 'string') {
     const answer = context.message.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[.!]+$/, '');
@@ -385,7 +387,7 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
         continue;
       }
       if (turn.name === 'atribuirAtendimento') { specialTransferPending = false; consultation.transferencia_humana_concluida = true; }
-      transcript.push({ role: 'tool', name: turn.name, callId: turn.callId, text: JSON.stringify({ response: 'Pré agendamento registrado e atendimento transferido, envie a mensagem de confirmação para o paciente e avise que em breve sua colega dará sequencia.' }) }); continue;
+      transcript.push({ role: 'tool', name: turn.name, callId: turn.callId, text: JSON.stringify({ response: recessNotice ? `Encaminhamento confirmado. Informe o encaminhamento e o comunicado de recesso ao paciente: ${recessNotice}` : 'Pré agendamento registrado e atendimento transferido, envie a mensagem de confirmação para o paciente e avise que em breve sua colega dará sequencia.' }) }); continue;
     }
     if (turn.name === patientRegisterTool.name && effects) {
       const prepared = prepararCadastroPaciente(consultation, { nome: values.nome as string, data_nascimento: values.data_nascimento as string, cpf: values.cpf as string, telefone: values.telefone as string });
@@ -473,7 +475,7 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
       continue;
     }
     if (turn.name === summaryTool.name && consultation.medico_transferencia_humana === true && consultation.transferencia_humana_concluida === true) {
-      return done('Seu atendimento já foi encaminhado à equipe, que verificará as datas disponíveis.');
+      return humanReply('Seu atendimento já foi encaminhado à equipe, que verificará as datas disponíveis.');
     }
     if (turn.name === modeTool.name) {
       const requested = ['1', 'particular'].includes(value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()) ? 'particular'
@@ -504,7 +506,7 @@ export async function simulateMainFlow(context: MainContext, prompts: Record<Age
         consultation = result.state;
         consultation.transferencia_humana_concluida = true;
         console.log('Ferramenta atribuirAtendimento: transferencia_confirmada');
-        return done('Seu atendimento foi encaminhado à nossa equipe, que verificará as datas disponíveis para a profissional escolhida.');
+        return humanReply('Seu atendimento foi encaminhado à nossa equipe, que verificará as datas disponíveis para a profissional escolhida.');
       }
       consultation = result.state;
       return done(formatarResumoConsulta(result.response.resumo as Record<string, unknown>));

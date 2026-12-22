@@ -15,6 +15,23 @@ test('prompts originais são carregados e os campos conhecidos são renderizados
   assert.match(text, /Pessoa Fictícia/); assert.match(text, /Bom dia/); assert.match(text, /"etapa":"inicio"/);
   assert.doesNotMatch(text, /\{\{ \$json\.estado_operacional \}\}/);
 });
+test('comunicado de recesso vale para os dois agentes e expira à meia-noite de Manaus', () => {
+  for (const module of ['consulta', 'exames'] as const) {
+    const render = (date: string) => renderSystemPrompt(prompts[module], module, { name: 'Pessoa Fictícia', state: {}, now: new Date(date) });
+    assert.doesNotMatch(render('2026-12-22T03:59:59Z'), /COMUNICADO TEMPORÁRIO DE RECESSO/);
+    assert.match(render('2026-12-24T03:59:59Z'), /expediente até 23\/12.*segunda-feira, 28\/12/);
+    assert.match(render('2026-12-24T04:00:00Z'), /em recesso de Natal.*segunda-feira, 28\/12/);
+    assert.match(render('2026-12-28T03:59:59Z'), /em recesso de Natal/);
+    assert.doesNotMatch(render('2026-12-28T04:00:00Z'), /COMUNICADO TEMPORÁRIO DE RECESSO|aviso_recesso_humano/);
+  }
+  const menuBefore = renderSystemPrompt(prompts.consulta, 'consulta', { name: 'Pessoa Fictícia', state: {}, now: new Date('2026-12-23T14:00:00Z') });
+  assert.match(menuBefore, /Seja bem-vindo\(a\) à Ocullare Oftalmologia\. 👁️\s+📢 \*Comunicado de recesso\*\s+Nossa equipe.*expediente até 23\/12.*segunda-feira, 28\/12[\s\S]*?O atendimento virtual continua disponível\. 😊\s+Como posso te ajudar hoje\?/);
+  const menuDuring = renderSystemPrompt(prompts.consulta, 'consulta', { name: 'Pessoa Fictícia', state: {}, now: new Date('2026-12-25T14:00:00Z') });
+  assert.match(menuDuring, /Seja bem-vindo\(a\) à Ocullare Oftalmologia\. 👁️\s+📢 \*Comunicado de recesso\*\s+Nossa equipe.*em recesso de Natal/);
+  const menuAfter = renderSystemPrompt(prompts.consulta, 'consulta', { name: 'Pessoa Fictícia', state: {}, now: new Date('2026-12-28T14:00:00Z') });
+  assert.match(menuAfter, /Seja bem-vindo\(a\) à Ocullare Oftalmologia\. 👁️\s+Como posso te ajudar hoje\?/);
+  assert.doesNotMatch(menuAfter, /📢 \*Comunicado de recesso\*|aviso_recesso_menu/);
+});
 test('fluxo principal simulado chama a ferramenta de especialidades e retorna resposta', async () => {
   let step = 0;
   const model: ModelAdapter = { async step(input) {
@@ -72,8 +89,9 @@ test('agenda especial cria card antes de autorizar transferência humana', async
     return { type: 'final', text: 'Encaminhado.' };
   } };
   const wts = { async createSummaryCard() { order.push('card'); return { statusCode: 201, body: {} }; }, async transfer() { order.push('transfer'); } };
-  const result = await simulateMainFlow({ ...context, messageId: 'mensagem-ficticia', message: 'Quero consulta', consultation: state }, prompts, model, api, undefined, wts);
+  const result = await simulateMainFlow({ ...context, now: new Date('2026-12-25T14:00:00Z'), messageId: 'mensagem-ficticia', message: 'Quero consulta', consultation: state }, prompts, model, api, undefined, wts);
   assert.equal(result.status, 'simulated'); assert.deepEqual(order, ['card', 'transfer']);
+  if (result.status === 'simulated') assert.match(result.response, /em recesso de Natal.*segunda-feira, 28\/12/);
 });
 test('falha da transferência de urgência informa a falha e orienta avaliação', async () => {
   const model: ModelAdapter = { async step() { return { type: 'tool', name: 'atribuirUrgencia', arguments: { resumo: 'Resumo fictício' }, callId: 'c1' }; } };

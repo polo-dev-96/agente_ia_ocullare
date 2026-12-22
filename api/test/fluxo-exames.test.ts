@@ -109,10 +109,11 @@ test('pedido de atendimento humano em exames usa a equipe correta sem criar pré
   const history = [{ role: 'user' as const, text: names }, { role: 'user' as const, text: 'Proasa. Dr. José Arthur mencionou sexta-feira à tarde.' }];
   const supervisor = { async classify() { throw new Error('não deve consultar supervisor'); } };
   const exams = { ...state, etapa: 'aguardando_confirmacao_exame', resumo_apresentado: true, imagem_exames_pendente: names };
-  const result = await simulateMainFlow({ ...context, message: 'Pode me passar para alguém?', exams, history }, prompts, assistant, clinic, effects, wts, undefined, supervisor);
+  const result = await simulateMainFlow({ ...context, now: new Date('2026-12-24T14:00:00Z'), message: 'Pode me passar para alguém?', exams, history }, prompts, assistant, clinic, effects, wts, undefined, supervisor);
   assert.equal(result.status, 'simulated');
   if (result.status !== 'simulated') return;
   assert.match(result.response, /Encaminhei/); assert.equal(result.exams.etapa, 'aguardando_confirmacao_exame');
+  assert.match(result.response, /em recesso de Natal.*segunda-feira, 28\/12/);
   assert.equal(result.exams.imagem_exames_pendente, names); assert.notEqual(result.exams.pre_agendamento_criado, true);
   assert.equal(result.exams.transferencia_atendimento_exame_concluida, true);
   for (const word of ['Retinografia', 'Campimetria 24-2', 'OCT de disco CFN', 'Tonometria', 'Proasa', 'sexta-feira à tarde']) assert.ok(summary.includes(word));
