@@ -108,3 +108,10 @@ services:
 
 volumes:
   postgres_data:
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${AGENT_DOCKER_SUBNET:-172.30.240.0/24}

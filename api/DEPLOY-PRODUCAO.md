@@ -19,6 +19,13 @@ Nos webhooks que só aceitam URL, preencha `WEBHOOK_FIXO_PATH_SECRET` (e futuram
 
 Mantenha inicialmente `CAPTURE_WEBHOOKS=false` e `AGENT_WORKER_ENABLED=false`. Verifique que a porta privada 3015 está livre e que a VPS do Caddy pode acessá-la.
 
+A rede Docker da stack usa a sub-rede configurável `AGENT_DOCKER_SUBNET`. O valor proposto é `172.30.240.0/24`, fora das bridges existentes `172.17.0.0/16`, `172.18.0.0/16` e `172.19.0.0/16` e da faixa VPN `172.19.19.0/24`. Confira as demais rotas e redes da VPS antes de adotá-lo. O endereço publicado para o Caddy continua sendo `10.20.30.51:3015`.
+
+```bash
+ip -4 route show table all
+docker network ls -q | xargs -r docker network inspect --format '{{.Name}} {{range .IPAM.Config}}{{.Subnet}} {{end}}'
+```
+
 ```bash
 ss -lntp | grep ':3015'
 docker compose --env-file .env.production -f compose.production.yaml config --quiet
@@ -29,6 +36,8 @@ curl -fsS http://10.20.30.51:3015/health/ready
 ```
 
 A saúde inicial deve indicar `status=ok`, `captureEnabled=false` e `processingEnabled=false`. O serviço de migração deve encerrar com código 0. O volume `ocullare-ia_postgres_data` guarda os dados da nova aplicação.
+
+Confira a rede criada com `docker network inspect ocullare-ia_default --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}'`. Se a stack já tiver sido criada com a rede anterior, agende a interrupção somente dessa stack, execute `docker compose --env-file .env.production -f compose.production.yaml --profile atendimento down` sem apagar volumes e suba novamente os serviços com a sub-rede revisada.
 
 ## 2. Acrescentar a rota no Caddy
 
