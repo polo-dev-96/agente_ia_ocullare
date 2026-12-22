@@ -15,6 +15,8 @@ nano .env.production
 
 Gere localmente na VPS senhas e segredos aleatórios independentes com `openssl rand -hex 32`. Preencha `POSTGRES_PASSWORD`, o segredo de entrada do Fixo e as credenciais das integrações. A credencial `WTS_API_TOKEN` é compartilhada pelos canais; botkey e número são específicos de cada canal. Use o valor completo da autenticação da API da clínica. Ative apenas `ENABLED_CHANNELS=fixo` na primeira implantação.
 
+O worker resolve `ocullare.ippolo.com.br` diretamente para o Caddy interno em `OCULLARE_CADDY_IP=10.20.30.10`, por meio de `extra_hosts`. A URL da clínica continua HTTPS, com validação do certificado e encaminhamento à porta 8000. Essa configuração evita depender do caminho externo do domínio.
+
 Nos webhooks que só aceitam URL, preencha `WEBHOOK_FIXO_PATH_SECRET` (e futuramente `WEBHOOK_MOVEL_PATH_SECRET`). Caso a plataforma permita cabeçalho personalizado, `WEBHOOK_FIXO_TOKEN` e `WEBHOOK_MOVEL_TOKEN` autenticam `x-webhook-token`. Guarde os segredos de URL em local protegido, com cuidado para evitar registro em logs de acesso. Não utilize o token de saída do WTS na URL.
 
 Mantenha inicialmente `CAPTURE_WEBHOOKS=false` e `AGENT_WORKER_ENABLED=false`. Verifique que a porta privada 3015 está livre e que a VPS do Caddy pode acessá-la.

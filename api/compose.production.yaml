@@ -78,6 +78,8 @@ services:
     profiles: ["atendimento"]
     init: true
     restart: unless-stopped
+    extra_hosts:
+      - "ocullare.ippolo.com.br=${OCULLARE_CADDY_IP:-10.20.30.10}"
     stop_grace_period: 5m
     command: ["node", "dist/agent-worker.js"]
     environment:
